@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>反诈演练场：识破骗局</title>
+<meta name="claude:search" content="像素风反诈教育小游戏。玩家扮演骗子，在像素街区里走进不同店铺，与很难上当的角色对话，选择话术、完成排序找弱点与计时小游戏，并留意对方的警觉值，每关结束有星级结算画面，可赚金币在情报站买道具，设有生命值、成就和多个结局，覆盖七类常见骗局，可逛街区、读公告栏、去派出所自首，并附反诈手册，每关有场景，可选三档难度。包含刷单返利、网恋交友、冒充公检法、冒充领导、投资理财五关，逐关解锁，失败或通关后讲解防骗要点。类似文字冒险或视觉小说。">
+<style>
+:root{--bg:#f3efe4;--fg:#1d1d2b;--card:#fff;--bd:#1d1d2b;--ok:#2b8a3e;--bad:#c92a2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15151f;--fg:#f1ead8;--card:#232336;--bd:#f1ead8;--ok:#69db7c;--bad:#ff8787}}
+:root[data-theme="dark"]{--bg:#15151f;--fg:#f1ead8;--card:#232336;--bd:#f1ead8;--ok:#69db7c;--bad:#ff8787}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0 10px 20px;background:var(--bg);color:var(--fg);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center}
+h1{font-size:20px;margin:10px 0 2px}
+#cv{width:min(100%,480px);image-rendering:pixelated;border:4px solid var(--bd);box-sizing:border-box;margin-top:6px}
+#hint{min-height:24px;margin:6px 0;font-weight:bold;text-align:center}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+#pad button{height:52px;font-size:22px;border:3px solid var(--bd);background:var(--card);color:var(--fg);box-shadow:0 4px 0 var(--bd);touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#dlg{position:fixed;inset:0;display:none;overflow:auto;background:var(--bg);box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.in{max-width:520px;margin:0 auto}
+.hd{display:flex;gap:12px;align-items:center}
+#av{width:64px;height:96px;image-rendering:pixelated;border:3px solid var(--bd);background:var(--card);flex:none}
+.hd>div{flex:1}
+.bar{height:14px;border:3px solid var(--bd);background:var(--card);margin:4px 0}
+.bar i{display:block;height:100%;background:var(--bad);transition:width .4s}
+.bx{background:var(--card);border:3px solid var(--bd);padding:10px 12px;margin:12px 0;box-shadow:4px 4px 0 var(--bd)}
+.bx.ok{border-color:var(--ok)}.bx.no{border-color:var(--bad)}
+h2.ok{color:var(--ok)}h2.no{color:var(--bad)}
+.o{display:block;width:100%;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:3px solid var(--bd);padding:10px;margin:10px 0;box-shadow:3px 3px 0 var(--bd)}
+#av{width:96px;height:128px}
+.o:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--bd)}.o:disabled{color:var(--fg);opacity:.75}
+#pad button:active{transform:translateY(4px);box-shadow:none}
+.pg{margin:8px 0}.pg b{display:inline-block;width:16px;height:8px;border:2px solid var(--bd);margin-right:3px}.pg b.ok{background:var(--ok)}.pg b.no{background:var(--bad)}
+.rp{border:4px solid var(--bd);background:var(--card);padding:14px;margin:10px 0;box-shadow:6px 6px 0 var(--bd);text-align:center}
+.rp.ok .ban{color:var(--ok)}.rp.no .ban{color:var(--bad)}
+.ban{font:bold 14px monospace;letter-spacing:3px}
+.stars{font-size:40px;color:#e8a400;letter-spacing:6px}
+.stars b{display:inline-block;opacity:0;animation:pop .4s forwards}
+@keyframes pop{from{transform:scale(3);opacity:0}to{transform:scale(1);opacity:1}}
+.rp table{width:100%;border-collapse:collapse;text-align:left;margin:10px 0}
+.rp td{border-bottom:2px dashed var(--bd);padding:3px 4px}.rp td:last-child{text-align:right;font-weight:bold}
+.rv{text-align:left;font-size:14px}
+.tb{position:relative;height:30px;border:3px solid var(--bd);background:var(--card);margin:22px 0}
+.tb u{position:absolute;top:0;bottom:0;background:var(--ok);opacity:.7}
+.tb i{position:absolute;top:-6px;bottom:-6px;width:6px;background:var(--bad);border:2px solid var(--bd)}
+#av{width:96px;height:144px}
+.sk{animation:sk .4s}@keyframes sk{25%{transform:translate(-8px,4px)}50%{transform:translate(8px,-4px)}75%{transform:translate(-5px,-3px)}}
+#fx{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+#fx.fw{background:radial-gradient(rgba(255,220,80,.55),transparent 70%)}
+#fx.fl,.pol{animation:fl .3s infinite alternate}
+@keyframes fl{from{background:rgba(255,0,0,.4)}to{background:rgba(0,80,255,.4)}}
+#fx h1{position:absolute;top:28%;width:100%;margin:0;text-align:center;font:900 64px/1 monospace;color:#fff;-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #000;animation:slam .5s cubic-bezier(.2,2,.4,1) both}
+@keyframes slam{from{transform:scale(6) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+#fx s{position:absolute;top:-8%;text-decoration:none;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@keyframes fi{to{opacity:1}}
+.rp tr,.sc p{opacity:0;animation:fi .4s forwards}
+.sc{text-align:center}.sc #po{width:min(100%,384px);image-rendering:pixelated;border:4px solid var(--bd);background:var(--card)}
+#mu{margin:4px;font-size:18px;border:3px solid var(--bd);background:var(--card)}
+.mb,#mu{margin:4px;font-size:18px;border:3px solid var(--bd);background:var(--card)}
+.bx,.o{animation:up .35s both}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+#av{animation:bob 1.1s infinite alternate steps(2)}@keyframes bob{to{transform:translateY(-5px)}}
+#av.ag{animation:agy .25s infinite}@keyframes agy{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.th{margin-top:4px;font-size:13px;opacity:.85;animation:up .5s both}
+.tt{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);z-index:12;background:#222;color:#ffd43b;border:3px solid #ffd43b;padding:8px 14px;font-weight:bold;animation:tt 2.8s forwards}
+@keyframes tt{0%{top:-60px}12%,85%{opacity:1}100%{opacity:0}}
+#cv{filter:saturate(1.15) contrast(1.04);box-shadow:0 6px 0 var(--bd)}
+body{background-image:linear-gradient(rgba(127,127,127,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(127,127,127,.08) 1px,transparent 1px);background-size:16px 16px}
+#bar{display:flex;gap:8px;justify-content:center;margin:6px 0}
+#bar .mb,#bar #mu{margin:0;min-width:56px;height:44px}
+.in{counter-reset:opt}
+.o[data-a=pick]{counter-increment:opt;display:flex;align-items:center;gap:10px}
+.o[data-a=pick]::before{content:counter(opt,upper-alpha);flex:none;width:28px;height:28px;line-height:28px;text-align:center;background:var(--bd);color:var(--bg);font-weight:900}
+.o[data-a=tap]{display:inline-block;width:calc(50% - 8px);margin:5px 4px;text-align:center;box-sizing:border-box}
+.o[data-a=next],.o[data-a=begin],.o[data-a=nx],.o[data-a=en]{background:var(--bd);color:var(--bg);text-align:center;font-weight:bold}
+.tools{margin-top:26px;padding-top:12px;border-top:3px dashed var(--bd);display:flex;gap:10px}
+.tools .o{flex:1;width:auto;margin:0;padding:8px;font-size:13px;text-align:center;box-shadow:none;border-style:dashed}
+.tools .o[data-a=rt]{color:var(--bad);border-color:var(--bad)}
+.tools .o[data-a=obs]{color:var(--ok);border-color:var(--ok)}
+.pg+.bx{border-left:12px solid #e8a400}
+.bx.you{background:transparent;box-shadow:none;border-style:dashed}
+.bx.df{border-color:var(--ok)}
+.ps{margin-top:8px;padding:6px 8px;border-left:4px solid #8a5cf6;font-size:14px}
+#av{display:none}
+#scn{width:100%;display:block;border:3px solid var(--bd);margin-bottom:10px;box-shadow:4px 4px 0 var(--bd)}
+.brief{border-left:12px solid #e8a400}
+.brief .seq{margin-top:6px;font-size:14px;opacity:.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{border:2px solid var(--bd);background:var(--card);padding:3px 8px;font-size:13px}
+.lbl{font-size:13px;opacity:.7;margin:10px 0 2px}
+.items .o{display:inline-block;width:auto;margin:4px 6px 4px 0;padding:6px 10px;font-size:14px;box-shadow:none}
+details.rules{margin-top:16px;font-size:14px}details.rules summary{cursor:pointer;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>反诈模拟器</h1>
+<div id="hud"></div>
+<canvas id="cv" width="384" height="288"></canvas>
+<div id="hint"></div>
+<div id="pad"><span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<div id="dlg"></div>
+<script>
+// 每步：[对方的话, [正确话术, 对方回应], [错误话术, 对方回应], [错误话术, 对方回应]]
+const LV=[
+{n:'刷单返利',s:'小美',c:'#e66',h:'#411',
+i:'小美是宝妈，想赚点零花钱，但对陌生人很警惕。套路：小额返利 → 获取信任 → 加大投入 → 无法提现。',
+t:'先给甜头，后设陷阱。刷单本身违法，凡是要“先垫付、先交钱”的兼职都是骗局：不垫付，不转账。',
+p:[['你是谁？怎么有我的号码？',['我是平台客服，点赞任务每单5元，当场到账','5块钱的小任务……那我先试一单。'],['日赚3000，零成本，快加入！','日赚3000还不要本钱？天上不会掉馅饼，拉黑。'],['先交99元会员费才能做任务','做兼职还要先交钱？骗子套路，我举报了。']],
+['刚到账5块，还真是真的……',['再做一单，垫付100元，马上返110元','真返了110！看来是真的，我再做几单。'],['最后机会，今晚不做就作废！','催得这么急？越催越可疑，我再想想。'],['别告诉家人，他们不懂这个','为什么不能告诉家人？我要问问我老公。']],
+['我想多赚点，有大单吗？',['大单佣金翻倍，垫付5000，当天返还','佣金翻倍……行，我转5000试试。'],['系统卡单，再交2000解冻才能提现','交钱才能提现？我要报警了！'],['转到我私人微信，更快','转私人账户？平台哪有这样的，不对劲！']]]},
+{n:'网恋交友',s:'阿杰',c:'#58c',h:'#222',
+i:'阿杰刚失恋，常在网上找人聊天。套路：建立感情 → 取得信任 → 编造理由 → 让你转账。',
+t:'网络再亲密，见面才真实。总有理由不视频、不见面，一提钱就要警惕。绝不向网友转账。',
+p:[['聊了好几天了，我们视频一下吧？',['我在国外出差，信号差，等回国就见面','好吧，那我等你回来。'],['视频要收费，你先充值','视频还要充值？骗子才这样！'],['不信我就分手！','动不动就威胁？我看你心虚，再见。']],
+['你好像一直很忙，有点想你。',['我也想你，每晚都想听你说话，只对你一个人好','我也觉得……只有你懂我。'],['我有个内幕投资平台，带你赚钱结婚','刚认识就拉我投资？不对劲。'],['我有急事，借我5万，现在就转','才聊几天就借钱，我要冷静一下。']],
+['你怎么了？心情不好吗？',['我妈突然住院，手术费还差3万，等我回国马上还你','别担心，我先转3万给你……'],['把你的银行卡号和验证码给我，我帮你理财','验证码给别人？绝对不行！'],['再不转，我们就永远别联系了','拿感情逼我转账？这是骗子行为，拉黑。']]]},
+{n:'冒充公检法',s:'王阿姨',c:'#a6c',h:'#ccc',
+i:'王阿姨独居，胆小怕事。套路：恐吓威胁 → 伪造身份 → 要求保密 → 转账“验证”。',
+t:'公检法不会电话办案，不会要求保密，更没有“安全账户”。遇到这类电话：立刻挂断，拨110或去派出所当面核实。',
+p:[['喂？哪位？',['我是XX市公安局民警，你的号码涉嫌洗钱案','啊？洗钱？我没做过啊，我好慌……'],['我是客服，您中奖了，点链接领奖','中奖？我从不信这种事，挂了。'],['立刻转账，不然马上逮捕你！','警察哪会在电话里要钱？我打110问问！']],
+['你真是警察吗？我想去派出所核实。',['案件高度保密，不能告诉任何人，我发你“通缉令”','通缉令……我怕，我谁也不说。'],['不用核实，这是你的责任','不让我核实？越不让越假，我去问儿子。'],['你报警也没用，我们是上级单位','上级单位？我去派出所当面问。']],
+['那……我现在该怎么办？',['把存款转到“安全账户”做资金核查，查清后退回','好，我马上去银行转……'],['把银行卡密码和验证码告诉我','警察要我密码？不可能！我报警！'],['先转5万保释金到我私人账号','保释金转私人账号？荒唐，我挂了。']]]},
+{n:'冒充领导',s:'小林',c:'#4a8',h:'#321',
+i:'小林是刚入职的会计，不敢得罪领导。套路：盗用头像 → 伪造身份 → 编紧急理由 → 转账。',
+t:'领导让转账，一律多方核实：当面、公司电话或内部系统。陌生新号、紧急、保密、绕过流程，都是红旗。',
+p:[['您好，请问您是？',['我是张总，手机坏了换新号，加我一下','哦，张总！好的好的，已通过。'],['我是领导，不用问我是谁','领导怎么不报姓名？我找人事确认。'],['发你个链接，点开就知道','陌生链接我不点，先拉黑。']],
+['张总，有什么吩咐？',['我在开会不方便讲电话，有件急事交给你办','好的张总，我马上办！'],['来我办公室当面说','我现在就去办公室当面确认！（你无法回应，露馅了）'],['这事别告诉财务和同事','不让别人知道？有问题，我先问主管。']],
+['需要我做什么？',['客户保证金今天要付，先垫3万，回头给你报销','好，我马上转账，不会耽误的。'],['把公章和U盾给我','公章U盾不能随便给，我要走审批。'],['去买礼品卡，把卡密发给我','买礼品卡发卡密？太奇怪了，我报告主管。']]]},
+{n:'投资理财',s:'老周',c:'#b84',h:'#888',
+i:'老周见多识广，疑心很重。套路：高收益诱惑 → 群里洗脑 → 小额返利 → 大额收割。',
+t:'高收益必有高风险，“稳赚不赔”就是骗局。只用持牌正规平台，不信“导师”“内幕”，不向个人账户转账。',
+p:[['投资？来路不明的东西我可不碰。',['老师带单，群里天天晒收益，先小额试水','群里好多人晒收益，那我先看看……'],['稳赚不赔，年化50%，保本！','敢保证稳赚不赔的，一定是骗子！'],['机会难得，错过就没了！','催我下单？我拉黑了。']],
+['先投1000，提现靠谱吗？',['提现秒到，你自己试试，复利更赚','真到账了！这平台靠谱，我加大投入。'],['你转我私人账户，我帮你代投','私人账户代投？荒唐，不可能。'],['平台牌照不用管，赚钱要紧','没有牌照的平台，我一分钱都不投。']],
+['我想再多投点，有门路吗？',['导师给了内部名额，充值10万，额度只剩最后一个','内部名额？好，我转10万。'],['提现要先交20%保证金','提现还要交钱？明显是诈骗，我报警！'],['不要告诉家人，他们会拦你','不让我告诉家人？这就是骗局！']]]}
+];
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),dlg=$('dlg'),ht=$('hint'),hud=$('hud');
+let px=5,py=4,cl=0,i=0,k=0,sus=0,L=LV[0],tm;
+try{cl=Math.min(+localStorage.getItem('fq')||0,LV.length)}catch(e){}
+
+function sp(c,x,y,s,col,hr,bad){
+ const r=(a,b,w,h,f)=>{c.fillStyle=f;c.fillRect(x+a*s,y+b*s,w*s,h*s)};
+ r(1,2,6,3,'#fcc79a');r(1,0,6,2,hr);r(0,5,8,4,col);r(1,9,2,3,'#335');r(5,9,2,3,'#335');
+ if(bad){r(1,3,6,1,'#000');r(2,3,1,1,'#f33');r(5,3,1,1,'#f33')}
+ else{r(2,3,1,1,'#000');r(5,3,1,1,'#000');r(3,4,2,1,'#c66')}
+}
+function draw(){
+ for(let y=0;y<9;y++)for(let x=0;x<12;x++){
+  g.fillStyle=y==0?'#9cd3f0':y==3?'#d9c9a0':(y==5||y==6)?'#8a8a96':(x+y)%2?'#5a9a4a':'#549244';
+  g.fillRect(x*16,y*16,16,16)}
+ g.fillStyle='#eee';for(let x=0;x<12;x+=2)g.fillRect(x*16+2,95,12,2);
+ g.textAlign='center';
+ LV.forEach((v,b)=>{const x=(1+2*b)*16;
+  g.fillStyle=v.c;g.fillRect(x,16,32,16);
+  g.fillStyle='#ecdcae';g.fillRect(x,32,32,16);
+  g.fillStyle='#fff';g.font='bold 8px sans-serif';g.fillText(v.n.slice(0,2),x+16,28);
+  g.fillStyle='#4a2f1b';g.fillRect(x+11,34,10,14);
+  g.font='9px sans-serif';g.fillText(b<cl?'✅':b>cl?'🔒':'❗',x+16,44);
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,16,1,32)});
+ sp(g,px*16+4,py*16+2,1,'#222','#111',1);
+ hud.textContent='已通关 '+cl+' / '+LV.length;
+ const b=(px-1)>>1;
+ ht.textContent=(py==3&&px>0&&px<11)?'▲ 第'+(b+1)+'关 '+LV[b].n+'　'+(b<cl?'✔已通关':b==cl?'可挑战':'🔒未解锁'):'移动到店铺门前，按 ▲ 进入';
+}
+function mv(dx,dy){
+ if(dlg.style.display=='block')return;
+ const x=px+dx,y=py+dy;
+ if(y==2&&x>0&&x<11){const b=(x-1)>>1;if(b>cl)ht.textContent='🔒 请先通关前一关';else go(b);return}
+ if(x<0||x>11||y<3||y>8)return;
+ px=x;py=y;draw();
+}
+const B=(a,t,v)=>'<button class="o" data-a="'+a+'" data-v="'+(v||'')+'">'+t+'</button>';
+function view(h){
+ const s=Math.min(sus,100);
+ dlg.innerHTML='<div class="in"><div class="hd"><canvas id="av" width="8" height="12"></canvas><div><b>第'+(i+1)+'关 · '+L.n+'</b><br>目标：'+L.s+'<div class="bar"><i style="width:'+s+'%"></i></div>警觉值 '+s+' / 100</div></div>'+h+'</div>';
+ dlg.style.display='block';dlg.scrollTop=0;
+ sp($('av').getContext('2d'),0,0,1,L.c,L.h);
+}
+function go(n){clearInterval(tm);i=n;L=LV[n];k=0;sus=20+8*n;
+ view('<div class="bx">'+L.i+'</div><div class="bx">🎯 演练目标：站在骗子的视角，看清对方的心理弱点；更要记住，被害人在哪一步“多问一句”就能破局。</div><div class="bx">规则：说对一句警觉值 +10，说错一句 +40，满 100 就被识破。你要连续说服 '+L.p.length+' 步。</div>'+B('ask','开始演练 ▶')+B('out','撤退'))}
+function ask(){const q=L.p[k];
+ const o=[1,2,3].sort(()=>Math.random()-.5);
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步<br>'+L.s+'：“'+q[0]+'”</div>'+o.map(j=>B('pick',q[j][0],j)).join(''))}
+function pick(j){const q=L.p[k],ok=j==1;sus+=ok?10:40;
+ view('<div class="bx">你：“'+q[j][0]+'”</div><div class="bx '+(ok?'ok':'no')+'"><b>'+(ok?'✔ 话术奏效':'✘ 被看穿')+'</b><br>'+L.s+'：“'+q[j][1]+'”</div>'+B('next','继续 ▶'))}
+function next(){sus>=100?fail():++k>=L.p.length?win():ask()}
+function fail(){view('<h2 class="no">被识破了！</h2><div class="bx">'+L.s+'识破了你，骗局失败。<br><b>防骗要点：</b>'+L.t+'</div>'+B('retry','再来一次')+B('out','返回街区'))}
+function win(){cl=Math.max(cl,i+1);try{localStorage.setItem('fq',cl)}catch(e){}
+ view('<h2 class="ok">演练通过</h2><div class="bx">现实中，受害者就是在这些环节松了口。<br><b>防骗要点：</b>'+L.t+'</div>'+(cl>=LV.length?'<div class="bx">🎉 全部通关！你已经看透了这些套路。</div>':'<div class="bx">🔓 下一关已解锁</div>')+B('out','返回街区'))}
+function out(){dlg.style.display='none';draw()}
+const A={ask,pick:v=>pick(+v),next,retry:()=>go(i),out};
+dlg.onclick=e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v)};
+
+addEventListener('keydown',e=>{
+ const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
+ if(m){e.preventDefault();mv(...m)}});
+const pad=$('pad'),stop=()=>clearInterval(tm);
+pad.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset.d.split(',').map(Number);mv(...d);stop();tm=setInterval(()=>mv(...d),170)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>pad.addEventListener(n,stop));
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+/* ---- v2：更长的关卡、小游戏、限时、结算画面、新画面 ---- */
+let wr=0,ms=[],lg=[],t0=0,iv,hit,pk=1,f=0,st=[];
+try{st=JSON.parse(localStorage.getItem('fs')||'[]')}catch(e){}
+const TL=n=>20-n,D=(q,...r)=>[q,[r[0],r[1]],[r[2],r[3]],[r[4],r[5]]],sw=(n,...s)=>LV[n].p.splice(2,0,...s);
+sw(0,D('这个平台有营业执照吗？我想看看。','发你一张“营业执照”截图，再拉你进群，群里都在晒返利','群里这么多人晒返利，看来是正规公司。','你问这么多，是不想赚钱吗？','态度这么差，还不让问？我不做了。','我们是国外平台，不需要执照','没执照也敢做生意？我不碰。'),
+{k:'s',q:'把“收割流程”按正确顺序依次点出来（别点多余的）',m:'套路有固定节奏：小额返利 → 获取信任 → 加大投入 → 无法提现。看到这个节奏，立刻停手。',a:[['小额返利尝甜头',1],['获取信任',2],['诱导加大投入',3],['卡单无法提现',4],['提醒她小心被骗',0]]},
+D('我老公说刷单违法，不让我做。','你先别告诉他，赚到钱给他个惊喜，只差最后一步了','也对，赚到钱再说……我继续。','那你把他电话给我，我跟他解释','要联系我老公？不对劲，我挂了。','违法也没人管，大家都在做','违法你还让我做？我报警了。'));
+sw(1,D('我朋友说网恋都是骗子，你不会骗我吧？','傻瓜，要骗我早骗了。我为你推掉了应酬，只想早点见到你','嗯，是我多疑了，你对我这么好。','你朋友才是骗子，别听他们的！','你这么激动……反而更可疑。','我发誓不是骗子，不信你先转点钱试试我','转钱来自证？谁会这样……'),
+{k:'c',q:'翻阿杰的聊天记录，找出他的软肋（点 2 条）',m:'有家人、朋友或反诈App把关的人最难骗；孤独、缺少倾诉对象的人才是骗子的目标。',a:[['刚分手，每晚孤独失眠',1],['想有人陪，不想一个人过年',1],['我妹妹在派出所反诈大队工作',0],['我手机装了国家反诈中心App',0]]},
+D('你发的生活照，怎么看着像网图？','那是去年拍的，别人帮我按的快门，我再发一张今天的','原来如此，是我多想了。','这就是我，爱信不信！','你这态度，我不聊了。','我发你个视频链接，点进去看','陌生链接？我才不点！'));
+sw(2,D('我儿子在外地，要不要给他打个电话？','这是机密案件，儿子也在调查范围，你一说他也会被牵连','啊？连累儿子可不行，我谁也不说。','你儿子也有嫌疑，叫他马上来自首','我儿子绝对没事，我去派出所问！','不用叫，我们已经联系他了','已经联系了？那我给他打个电话问问。'),
+{k:'t',q:'她吓得六神无主——在绿色区间“出手”，趁她最慌乱时催她转账',w:34,v:.7},
+D('我手机上的反诈App提示，你是诈骗电话……','那个App被不法分子植入了木马，你先卸载，我们给你装专用软件','哦……那我先卸掉。','那App才是骗人的，别管，听我的','App都提示了，我更不信你！','你再问就是妨碍公务，拘留你！','你吓唬我，我现在就挂电话报警。'));
+sw(3,D('张总，我给您回个电话确认一下吧？','我在开会静音，电话不方便。放心，微信上说的就是我的意思','好的张总，那我听您的。','不行，我马上要出国了，信号不好','马上出国？那更该当面确认了。','你是不信任我吗？这个月绩效别想要了','拿绩效威胁我？我去问人事。'),
+{k:'s',q:'把“冒充领导”的套路按顺序依次点出来（别点多余的）',m:'流程是：盗用账号 → 伪造身份 → 编紧急理由 → 催促转账。任何一步对不上，就当面或打电话核实。',a:[['盗用头像和账号',1],['伪造领导身份',2],['编造紧急理由',3],['催促转账',4],['建议他走正式审批',0]]},
+D('财务制度说3万以上需要双人审批……','这笔是临时保证金，先垫付，我给你补个“批示”截图','好吧，我先垫付，回头走流程。','制度是死的，你直接转就行','不遵守制度？我先报告上级。','你找别人审批，我不管','领导推给我又不管？我觉得不对。'));
+sw(4,D('这个平台的牌照编号，我能查吗？','发你一张“金融牌照”截图，再附一份“第三方托管”协议','看着很正规，编号也有……','牌照都是公开信息，你自己查吧','让我自己查？我这就去查。','查什么，别人都赚到钱了','别人赚钱和牌照有什么关系？'),
+{k:'c',q:'翻老周的聊天记录，找出他的软肋（点 2 条）',m:'有人商量、肯查证的人最难骗；急着用钱、想“钱生钱”的人是投资骗局的目标。',a:[['儿子要结婚，急需凑一笔彩礼',1],['退休金不多，想让钱生钱',1],['买任何东西前都要先问儿子',0],['外甥是银行的风控经理',0]]},
+D('我想先提现一笔，看到不到账。','可以，秒到。再加仓有“限时返利活动”，收益更高','真到账了，那我多投点。','提现要走审核，需要3到5天','要等好几天？我不投了。','提现要缴个税，先交2000','提现还要交税？骗子！'));
+LV[4].p.splice(5,0,{k:'t',q:'他的贪念正在顶点——在绿色区间“出手”，推他加仓',w:26,v:1});
+
+const TP=['...DDDDDD...','..DHHHHHHD..','.DHHHHHHHHD.','.DHSSSSSSHD.','.DSSSSSSSSD.','.DSESSSSESD.','.DSSSSSSSSD.','..DSSMMSSD..','...DDSSDD...','..DCCCCCCD..','.DCCCCCCCCD.','.DSCCCCCCSD.','.DSCCCCCCSD.','..DCCCCCCD..','..DLLDDLLD..','..DDDDDDDD..'];
+function sp(c,x,y,s,col,hr,bad){
+ const P={D:'#2a2030',H:hr,S:'#f6c9a0',E:'#222',M:'#c66',C:col,L:'#445'};
+ TP.forEach((r,j)=>[...r].forEach((ch,m)=>{if(ch!='.'){c.fillStyle=P[ch];c.fillRect(x+m*s,y+j*s,s,s)}}));
+ if(bad){c.fillStyle='#000';c.fillRect(x+2*s,y+5*s,8*s,s);c.fillStyle='#f33';c.fillRect(x+3*s,y+5*s,s,s);c.fillRect(x+8*s,y+5*s,s,s)}
+}
+function draw(){
+ g.fillStyle='#8fd0f5';g.fillRect(0,0,192,16);g.fillStyle='#b9e4fa';g.fillRect(0,9,192,7);
+ g.fillStyle='#fff';[[16,3,22],[120,4,28]].forEach(([x,y,w])=>{g.fillRect(x,y,w,5);g.fillRect(x+4,y-2,w-9,3)});
+ for(let y=1;y<9;y++)for(let x=0;x<12;x++){g.fillStyle=y==3?(x%2?'#e0cf9f':'#d6c492'):y==5||y==6?'#6d6d7a':(x+y)%2?'#5fa84c':'#58a047';g.fillRect(x*16,y*16,16,16)}
+ g.fillStyle='#4a4a56';g.fillRect(0,79,192,1);g.fillRect(0,112,192,1);
+ g.fillStyle='#e8e8e8';for(let x=0;x<192;x+=16)g.fillRect(x+2,95,10,2);for(let j=0;j<7;j++)g.fillRect(82+j*4,82,2,28);
+ [[18,118],[60,130],[150,122],[170,136],[100,128]].forEach(([x,y])=>{g.fillStyle='#ffd43b';g.fillRect(x,y,2,2);g.fillStyle='#f06595';g.fillRect(x+4,y+2,2,2)});
+ [0,11].forEach(t=>{const x=t*16;g.fillStyle='#6b4423';g.fillRect(x+6,38,4,10);g.fillStyle='#2f7a35';g.fillRect(x+1,22,14,16);g.fillRect(x+3,18,10,4);g.fillStyle='#46a34c';g.fillRect(x+3,24,5,5)});
+ g.textAlign='center';
+ LV.forEach((v,b)=>{const x=(1+2*b)*16;
+  g.fillStyle=v.c;g.fillRect(x,16,32,16);g.fillStyle='rgba(0,0,0,.16)';for(let j=0;j<32;j+=4)g.fillRect(x+j,16,2,16);
+  g.fillStyle='rgba(255,255,255,.4)';g.fillRect(x,16,32,1);
+  g.fillStyle='#2a2030';g.fillRect(x+3,19,26,9);g.fillStyle='#fff';g.font='bold 8px sans-serif';g.fillText(v.n.slice(0,2),x+16,27);
+  g.fillStyle='#f1e2b8';g.fillRect(x,32,32,16);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,32,32,1);
+  g.fillStyle='#2a2030';g.fillRect(x+2,34,12,10);g.fillStyle='#7fc8ee';g.fillRect(x+3,35,10,8);
+  g.fillStyle=v.h;g.fillRect(x+6,36,4,2);g.fillStyle='#f6c9a0';g.fillRect(x+6,38,4,4);
+  g.fillStyle='#6b4423';g.fillRect(x+18,34,10,14);g.fillStyle='#fc3';g.fillRect(x+25,41,2,2);
+  g.font='8px sans-serif';g.fillStyle='#000';g.fillText(b<cl?'✅':b>cl?'🔒':'❗',x+22,45);
+  if(st[b]){g.fillStyle='#e8a400';g.font='bold 7px sans-serif';g.fillText('★'.repeat(st[b]),x+16,55)}
+  g.fillStyle='rgba(0,0,0,.4)';g.fillRect(x,16,1,32)});
+ g.fillStyle='rgba(0,0,0,.28)';g.fillRect(px*16+3,py*16+14,10,2);
+ sp(g,px*16+2,py*16-1-f,1,'#2b2b3a','#1a1a24',1);
+ hud.textContent='已通关 '+cl+' / '+LV.length+'　★ '+st.reduce((a,b)=>a+(b||0),0);
+ const b=(px-1)>>1;
+ ht.textContent=(py==3&&px>0&&px<11)?'▲ 第'+(b+1)+'关 '+LV[b].n+'　'+(b<cl?'✔已通关':b==cl?'可挑战':'🔒未解锁'):'移动到店铺门前，按 ▲ 进入';
+}
+setInterval(()=>{f^=1;if(dlg.style.display!='block')draw()},450);
+
+function view(h){
+ clearInterval(iv);const s=Math.min(sus,100);
+ dlg.innerHTML='<div class="in"><div class="hd"><canvas id="av" width="12" height="16"></canvas><div><b>第'+(i+1)+'关 · '+L.n+'</b><br>目标：'+L.s+'<div class="bar"><i id="sb" style="width:'+s+'%"></i></div>警觉值 '+s+' / 100</div></div><div class="pg">'+L.p.map((_,j)=>'<b class="'+(j<lg.length?(lg[j]?'ok':'no'):'')+'"></b>').join('')+'</div>'+h+'</div>';
+ dlg.style.display='block';dlg.scrollTop=0;sp($('av').getContext('2d'),0,0,1,L.c,L.h);
+}
+function go(n){clearInterval(tm);i=n;L=LV[n];k=0;sus=15+4*n;wr=0;ms=[];lg=[];t0=Date.now();
+ view('<div class="bx">'+L.i+'</div><div class="bx">🎯 演练目标：站在骗子的视角，看清对方的心理弱点；更要记住，被害人在哪一步“多问一句”就能破局。</div><div class="bx">规则：每步选一句话术，说对 +4，说错 +26，沉默超时 +20，小游戏失误 +15，警觉值满 100 即被识破。共 '+L.p.length+' 步，其中有小游戏；每句话限时 '+TL(n)+' 秒。</div>'+B('step','开始演练 ▶')+B('out','撤退'))}
+function step(){const q=L.p[k];Array.isArray(q)?ask():q.k=='t'?tg(q):mg(q)}
+function ask(){const q=L.p[k],o=[1,2,3].sort(()=>Math.random()-.5),T0=TL(i)*10;let n=T0;
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步<br>'+L.s+'：“'+q[0]+'”</div><div class="bar"><i id="tb" style="background:var(--ok);width:100%"></i></div>'+o.map(j=>B('pick',q[j][0],j)).join(''));
+ iv=setInterval(()=>{$('tb').style.width=--n/T0*100+'%';if(n<=0)pick(0)},100)}
+function res(ok,add,you,re){sus+=add;lg.push(ok);if(!ok){wr++;ms.push('第'+k+'步 · '+L.s+'：“'+re+'”')}
+ view((you?'<div class="bx">你：“'+you+'”</div>':'')+'<div class="bx '+(ok?'ok':'no')+'"><b>'+(ok?'✔ 话术奏效':'✘ 被看穿')+'（'+(add>0?'+':'')+add+'）</b><br>'+L.s+'：“'+re+'”</div>'+B('next','继续 ▶'))}
+function pick(j){clearInterval(iv);const q=L.p[k];k++;j?res(j==1,j==1?4:26,q[j][0],q[j][1]):res(0,20,'','你怎么半天不说话？我先挂了。')}
+function next(){sus>=100?end(0):k>=L.p.length?end(1):step()}
+function mg(q){pk=1;q.e=0;const o=q.a.map((_,j)=>j).sort(()=>Math.random()-.5);
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步 · 小游戏<br>'+q.q+'</div>'+o.map(j=>B('tap',q.a[j][0],j)).join(''))}
+function tap(j){const q=L.p[k],a=q.a[j],b=document.querySelector('[data-a="tap"][data-v="'+j+'"]'),nd=q.a.filter(x=>x[1]).length;
+ if(b.disabled)return;b.disabled=1;
+ if(a[1]&&(q.k=='c'||a[1]==pk)){b.style.borderColor='var(--ok)';b.textContent+=' ✔';
+  if(++pk>nd){k++;lg.push(!q.e);view('<div class="bx '+(q.e?'no':'ok')+'"><b>'+(q.e?'勉强过关':'✔ 完成')+'</b><br>'+(q.e?'你露了破绽，对方起了疑心。':'没有留下任何破绽。')+'</div>'+B('next','继续 ▶'))}}
+ else{q.e++;wr++;sus+=20;ms.push('第'+(k+1)+'步 · '+q.m);b.style.borderColor='var(--bad)';b.textContent+=' ✘';$('sb').style.width=Math.min(sus,100)+'%';if(sus>=100)k++,end(0)}}
+function tg(q){let p=0,d=1;const z=8+Math.random()*(84-q.w);
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步 · 小游戏<br>'+q.q+'</div><div class="tb"><u style="left:'+z+'%;width:'+q.w+'%"></u><i id="cu"></i></div>'+B('hit','出手！'));
+ iv=setInterval(()=>{p+=d*q.v;if(p>=96||p<=0)d=-d;$('cu').style.left=p+'%'},16);
+ hit=()=>{clearInterval(iv);k++;p>=z&&p<=z+q.w?res(1,0,'','我……我脑子一片空白，你说吧……'):res(0,20,'','等一下，我先冷静一下，这事得找家人商量。')}}
+function end(w){clearInterval(iv);
+ const n=L.p.length,sec=Math.round((Date.now()-t0)/1000),sr=w?(wr?wr<2?2:1:3):0,pt=w?Math.max(100,1000-wr*150-sec*2+(100-Math.min(sus,100))*5):lg.length*60;
+ if(w){cl=Math.max(cl,i+1);st[i]=Math.max(st[i]||0,sr);try{localStorage.setItem('fq',cl);localStorage.setItem('fs',JSON.stringify(st))}catch(e){}}
+ const R=[['完成步骤',lg.length+' / '+n],['失误次数',wr],['最终警觉值',Math.min(sus,100)],['用时',sec+' 秒'],['得分',pt]];
+ dlg.innerHTML='<div class="in"><div class="rp '+(w?'ok':'no')+'"><div class="ban">'+(w?'MISSION CLEAR':'GAME OVER')+'</div><div class="stars">'+[0,1,2].map(j=>'<b style="animation-delay:'+(j*.35+.2)+'s">'+(j<sr?'★':'☆')+'</b>').join('')+'</div><h2>'+(w?'演练通过':'被识破了！')+'</h2><table>'+R.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="rv"><b>🎓 本关收获</b>'+harvest()+'</div></div><div class="bx"><b>防骗要点：</b>'+L.t+'</div>'+(w&&i+1<LV.length?B('nx','下一关 ▶'):w?'<div class="bx">🎉 全部通关！你已经看透这些套路。</div>':'')+B('retry','再来一次')+B('out','返回街区')+'</div>';
+ dlg.scrollTop=0}
+Object.assign(A,{step,tap:v=>tap(+v),nx:()=>go(i+1),hit:()=>hit()});
+/* ---- v3：音效、情报站道具、生命值、多结局、自由移动、高清画面 ---- */
+let AC,mute=0,cn=0,lv=3,inv={},eq={},fk=0,X=192,Y=244,hold=null,ks={},fr=0,tp=null,lock=0,lh='',bi=0,mvg=0;
+try{cn=+localStorage.getItem('fc')||0;if(localStorage.getItem('fl')!=null)lv=+localStorage.getItem('fl');inv=JSON.parse(localStorage.getItem('fi')||'{}')}catch(e){}
+const IT=[['fk','📄案情档案',80,'第一次失误不加警觉'],['wt','⏱秒表',60,'每句限时 +6 秒'],['vc','🗂受害者画像',100,'开局警觉值 -15']];
+const sv=()=>{try{localStorage.setItem('fq',cl);localStorage.setItem('fs',JSON.stringify(st));localStorage.setItem('fc',cn);localStorage.setItem('fl',lv);localStorage.setItem('fi',JSON.stringify(inv))}catch(e){}};
+const ts=()=>st.reduce((a,b)=>a+(b||0),0);
+function au(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state=='suspended')AC.resume()}
+function nt(fq,d,t,v,w){if(!AC||mute)return;const o=AC.createOscillator(),q=AC.createGain(),T=AC.currentTime+t;o.type=w||'square';o.frequency.value=fq;q.gain.setValueAtTime(v||.05,T);q.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(q);q.connect(AC.destination);o.start(T);o.stop(T+d)}
+const SN={ok:[[523,.1,0],[784,.15,.1]],no:[[160,.25,0,.09,'sawtooth'],[110,.3,.12,.09,'sawtooth']],tk:[[880,.04,0,.03]],coin:[[988,.07,0],[1319,.2,.07]],win:[[523,.12,0],[659,.12,.12],[784,.12,.24],[1047,.45,.36]],lose:[[392,.2,0],[330,.2,.2],[262,.2,.4],[196,.7,.6]]};
+const snd=n=>{au();(SN[n]||[]).forEach(a=>nt(...a))};
+const siren=n=>{for(let j=0;j<n;j++){nt(700,.3,j*.6,.05,'triangle');nt(950,.3,j*.6+.3,.05,'triangle')}};
+setInterval(()=>{if(AC)nt([262,330,392,330][bi++%4]*(bi&8?1.25:1),.22,0,.02,'triangle')},280);
+const mu=document.createElement('button');mu.id='mu';mu.textContent='🔊';mu.onclick=()=>{mute^=1;mu.textContent=mute?'🔇':'🔊';au()};hud.after(mu);
+const shk=()=>{dlg.classList.remove('sk');void dlg.offsetWidth;dlg.classList.add('sk')};
+
+const TQ=['....DDDDDDDD....','...DHHHHHHHHD...','..DHHHHHHHHHHD..','..DHHHHHHHHHHD..','..DHHSSSSSSHHD..','..DHSSSSSSSSHD..','..DSSSSSSSSSSD..','..DSSESSSSESSD..','..DSSSSSSSSSSD..','..DSSSSMMSSSSD..','...DsSSSSSSsD...','....DDSSSSDD....','...DCCCSSCCCD...','..DCCCCCCCCCCD..','.DCCCCCCCCCCCCD.','.DCCCCCCCCCCCCD.','.DCCCCCCCCCCCCD.','.DSCCCCCCCCCCSD.','..DDCCCCCCCCDD..','...DccccccccD...','...DLLLLLLLLD...','...DLLLDDLLLD...','...DLLLDDLLLD...','..DBBBBDDBBBBD..'];
+function sp(c,x,y,s,col,hr,bad){const P={D:'#2a2030',H:hr,S:'#f6c9a0',s:'#e0a878',E:'#222',M:'#c66',C:col,c:'#1d1d28',L:'#445',B:'#222'};
+ TQ.forEach((r,j)=>[...r].forEach((ch,m)=>{if(ch!='.'){c.fillStyle=P[ch];c.fillRect(x+m*s,y+j*s,s,s)}}));
+ if(bad){c.fillStyle='#000';c.fillRect(x+3*s,y+7*s,10*s,s);c.fillStyle='#f33';c.fillRect(x+5*s,y+7*s,s,s);c.fillRect(x+10*s,y+7*s,s,s)}}
+const cops=x=>{sp(x,24,0,1,'#2b2b3a','#1a1a24',1);[0,48].forEach(a=>{sp(x,a,0,1,'#2a4d9b','#223');x.fillStyle='#1a2f6b';x.fillRect(a+3,0,10,3);x.fillRect(a+1,3,14,1)})};
+const ci=(x,y,r,c)=>{g.fillStyle=c;for(let d=-r;d<=r;d++){const w=Math.sqrt(r*r-d*d)|0;g.fillRect(x-w,y+d,2*w,1)}};
+const SO=LV.map((v,b)=>[(1+2*b)*32,32,64,64,b]).concat([[0,32,32,64],[352,32,32,64],[288,232,64,40,'s']]);
+function draw(){
+ ['#6cb8f0','#8fcdf5','#b4def8','#d7eefb'].forEach((c,j)=>{g.fillStyle=c;g.fillRect(0,j*8,384,8)});
+ ci(332,14,9,'#ffe27a');ci(332,14,6,'#fff3b0');
+ g.fillStyle='#fff';[[24,10,44],[150,14,56],[250,6,40]].forEach(([x,y,w])=>{g.fillRect(x,y,w,8);g.fillRect(x+8,y-5,w-18,6);g.fillRect(x+4,y+8,w-8,3)});
+ for(let y=32;y<288;y+=32)for(let x=0;x<384;x+=32){g.fillStyle=(x+y)%64?'#5fa84c':'#58a047';g.fillRect(x,y,32,32)}
+ g.fillStyle='#e2d3a6';g.fillRect(0,96,384,32);g.fillStyle='#cdbb8a';for(let x=0;x<384;x+=32)g.fillRect(x,96,1,32);g.fillRect(0,127,384,1);
+ g.fillStyle='#4a4a56';g.fillRect(0,158,384,68);g.fillStyle='#5d5d6b';g.fillRect(0,160,384,64);
+ g.fillStyle='#f0e68c';for(let x=0;x<384;x+=48)g.fillRect(x+8,190,28,4);
+ g.fillStyle='#eee';for(let j=0;j<7;j++)g.fillRect(164+j*8,164,4,56);
+ [[36,244],[120,262],[210,252],[260,274],[60,140]].forEach(([x,y])=>{g.fillStyle='#ffd43b';g.fillRect(x,y,4,4);g.fillStyle='#f06595';g.fillRect(x+8,y+4,4,4);g.fillStyle='#fff';g.fillRect(x+4,y+8,3,3)});
+ [0,352].forEach(x=>{g.fillStyle='#6b4423';g.fillRect(x+12,76,8,20);ci(x+16,56,15,'#2f7a35');ci(x+12,52,9,'#3f9b45');ci(x+21,61,6,'#2a6b30')});
+ g.textAlign='center';
+ LV.forEach((v,b)=>{const x=(1+2*b)*32;
+  g.fillStyle=v.c;g.fillRect(x,32,64,32);
+  g.fillStyle='rgba(0,0,0,.14)';for(let r=0;r<32;r+=8){g.fillRect(x,32+r+6,64,2);for(let c=(r/8%2)*8;c<64;c+=16)g.fillRect(x+c,32+r,2,6)}
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,32,64,3);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,62,64,2);
+  g.fillStyle='#2a2030';g.fillRect(x+6,38,52,18);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(v.n,x+32,52);
+  g.fillStyle='#f4e6bf';g.fillRect(x,64,64,32);g.fillStyle='rgba(0,0,0,.07)';for(let r=64;r<96;r+=8)g.fillRect(x,r,64,1);
+  g.fillStyle='#2a2030';g.fillRect(x+4,68,26,20);g.fillStyle='#7fc8ee';g.fillRect(x+6,70,22,16);g.fillStyle='#b8e6fa';g.fillRect(x+6,70,22,4);
+  g.fillStyle=v.h;g.fillRect(x+13,73,8,4);g.fillStyle='#f6c9a0';g.fillRect(x+13,77,8,8);g.fillStyle='#222';g.fillRect(x+15,79,2,2);g.fillRect(x+19,79,2,2);
+  g.fillStyle='#4a2f1b';g.fillRect(x+38,66,20,30);g.fillStyle='#6b4423';g.fillRect(x+40,68,16,26);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+47,68,2,26);g.fillStyle='#fc3';g.fillRect(x+52,81,3,3);
+  g.font='14px sans-serif';g.fillText(b<cl?'✅':b>cl?'🔒':'❗',x+47,90);
+  if(st[b]){g.fillStyle='#e8a400';g.font='bold 12px sans-serif';g.fillText('★'.repeat(st[b]),x+32,112)}});
+ [96,288].forEach(x=>{g.fillStyle='#333';g.fillRect(x,100,4,24);ci(x+2,98,7,'rgba(255,226,122,.35)');ci(x+2,98,4,'#ffe27a')});
+ g.fillStyle='#8b5a2b';g.fillRect(292,246,56,26);g.fillStyle='#f2d58a';g.fillRect(296,250,48,10);
+ for(let j=0;j<7;j++){g.fillStyle=j%2?'#fff':'#d63c3c';g.fillRect(288+j*9,230,9,14)}
+ g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('🛒情报站',320,268);
+ g.fillStyle='rgba(0,0,0,.3)';g.fillRect(X-10,Y-4,20,4);g.fillRect(X-7,Y-6,14,2);
+ sp(g,X-16,Y-46-(mvg&&(fr>>3&1)?2:0),2,'#2b2b3a','#1a1a24',1);
+ const h='❤'.repeat(Math.max(lv,0))+'　🪙'+cn+'　★'+ts()+'　已通关 '+cl+'/'+LV.length;if(hud.textContent!=h)hud.textContent=h;
+}
+const col=(x,y)=>SO.find(s=>x+10>s[0]&&x-10<s[0]+s[2]&&y>s[1]&&y-8<s[1]+s[3]);
+function hs(c){tp=null;if(c[4]==null)return;lh='';if(c[4]=='s'){X=490;Y=250;shop();snd('coin');return}Y=112;if(c[4]>cl){lock=70;ht.textContent='🔒 请先通关前一关';snd('no')}else{snd('ok');go(c[4])}}
+function mv(){}
+function loop(){requestAnimationFrame(loop);fr++;
+ if(dlg.style.display=='block')return;
+ let vx=(ks.arrowright||ks.d||(hold&&hold[0]>0)?1:0)-(ks.arrowleft||ks.a||(hold&&hold[0]<0)?1:0),vy=(ks.arrowdown||ks.s||(hold&&hold[1]>0)?1:0)-(ks.arrowup||ks.w||(hold&&hold[1]<0)?1:0);
+ if(!vx&&!vy&&tp){const a=tp[0]-X,b=tp[1]-Y,d=Math.hypot(a,b);if(d<4)tp=null;else{vx=a/d;vy=b/d}}
+ mvg=vx||vy?1:0;
+ if(mvg){const m=Math.max(1,Math.hypot(vx,vy)),nx=Math.max(14,Math.min(626,X+vx/m*2.3)),ny=Math.max(100,Math.min(282,Y+vy/m*2.3));
+  let c=col(nx,Y);if(c)hs(c);else X=nx;
+  if(dlg.style.display=='block')return;
+  c=col(X,ny);if(c)hs(c);else Y=ny}
+ if(lock>0)lock--;else{const b=((X-32)/64)|0,h=(Y<=128&&X>=32&&X<544)?'▲ 第'+(b+1)+'关 '+LV[b].n+'　'+(b<cl?'✔已通关':b==cl?'可挑战':'🔒未解锁'):(X<140&&Y>200)?'🚓 派出所 / 📋 公告栏：向下走进去看看':(X>440&&Y>200)?'🛒 情报站在右边，走进摊位':'方向键 / 按钮 / 点画面移动；在店铺门前向上走进入';if(h!=lh){ht.textContent=h;lh=h}}
+ draw()}
+
+function view(h){clearInterval(iv);const s=Math.min(sus,100);
+ dlg.innerHTML='<div class="in"><div class="hd"><canvas id="av" width="16" height="24"></canvas><div><b>第'+(i+1)+'关 · '+L.n+'</b>　'+'❤'.repeat(Math.max(lv,0))+'<br>目标：'+L.s+'<div class="bar"><i id="sb" style="width:'+s+'%"></i></div>警觉值 '+s+' / 100</div></div><div class="pg">'+L.p.map((_,j)=>'<b class="'+(j<lg.length?(lg[j]?'ok':'no'):'')+'"></b>').join('')+'</div>'+h+'</div>';
+ dlg.style.display='block';dlg.scrollTop=0;face()}
+function go(n){clearInterval(tm);i=n;L=LV[n];eq={};lg=[];k=0;intro()}
+function intro(){sus=15+4*i;
+ view('<div class="bx">'+L.i+'</div><div class="bx">🎯 演练目标：站在骗子的视角，看清对方的心理弱点；更要记住，被害人在哪一步“多问一句”就能破局。</div><div class="bx">规则：每步选一句话术，说对 +4，说错 +26，沉默超时 +20，小游戏失误 +15，警觉值满 100 即被识破。共 '+L.p.length+' 步，每句限时 '+TL(i)+' 秒。失败会失去 1 条命，现有 '+lv+' 条。</div>'+(IT.some(x=>inv[x[0]])?'<div class="bx">携带道具（点击切换）：</div>':'')+IT.filter(x=>inv[x[0]]).map(x=>B('eq',(eq[x[0]]?'☑ ':'☐ ')+x[1]+' ×'+inv[x[0]]+' · '+x[3],x[0])).join('')+'<div class="bx">💡 识别关键：'+L.kk+'</div>'+B('begin','开始演练 ▶')+B('out','撤退'))}
+function begin(){IT.forEach(x=>{if(eq[x[0]]&&inv[x[0]])inv[x[0]]--;else eq[x[0]]=0});sus=15+4*i-(eq.vc?15:0);wr=0;ms=[];lg=[];k=0;t0=Date.now();fk=eq.fk?1:0;sv();step()}
+function ask(){const q=L.p[k],o=[1,2,3].sort(()=>Math.random()-.5),T0=(TL(i)+(eq.wt?6:0))*10;let n=T0;
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步<br>'+L.s+'：“'+q[0]+'”</div><div class="bar"><i id="tb" style="background:var(--ok);width:100%"></i></div>'+o.map(j=>B('pick',q[j][0],j)).join(''));
+ iv=setInterval(()=>{$('tb').style.width=--n/T0*100+'%';if(n<30&&n%10==0)snd('tk');if(n<=0)pick(0)},100)}
+const pen=a=>fk&&a?(fk=0,0):a;
+function res(ok,add,you,re){if(!ok)add=pen(add);sus+=add;lg.push(ok);snd(ok?'ok':'no');if(!ok){wr++;shk();ms.push('第'+k+'步 · '+L.s+'：“'+re+'”')}
+ view((you?'<div class="bx">你：“'+you+'”</div>':'')+'<div class="bx '+(ok?'ok':'no')+'"><b>'+(ok?'✔ 话术奏效':'✘ 被看穿')+'（'+(add>0?'+':'')+add+(!ok&&!add?'，📄案情档案抵消':'')+'）</b><br>'+L.s+'：“'+re+'”</div>'+B('next','继续 ▶'))}
+function mg(q){pk=1;q.e=0;const o=q.a.map((_,j)=>j).sort(()=>Math.random()-.5);
+ view('<div class="bx">第 '+(k+1)+'/'+L.p.length+' 步 · 小游戏<br>'+q.q+'</div>'+(q.k=='s'?'<div class="bx">提示：按骗局发展的时间先后依次点；点错或点了多余项警觉 +15。</div>':'')+o.map(j=>B('tap',q.a[j][0],j)).join(''))}
+function tap(j){const q=L.p[k],a=q.a[j],b=[...dlg.querySelectorAll('[data-a=tap]')].find(x=>x.dataset.v==j),nd=q.a.filter(x=>x[1]).length;
+ if(b.disabled)return;
+ if(a[1]&&(q.k=='c'||a[1]==pk)){b.disabled=1;b.style.borderColor='var(--ok)';b.textContent+=' '+(q.k=='c'?'✔':'①②③④⑤'[pk-1]);snd('ok');
+  if(++pk>nd){k++;lg.push(!q.e);snd('coin');view('<div class="bx '+(q.e?'no':'ok')+'"><b>'+(q.e?'勉强过关':'✔ 完成')+'</b><br>'+(q.e?'你露了破绽，对方起了疑心。':'没有留下任何破绽。')+'</div>'+B('next','继续 ▶'))}}
+ else{q.e++;wr++;sus+=pen(15);ms.push('第'+(k+1)+'步 · '+q.m);snd('no');shk();b.style.borderColor='var(--bad)';
+  if(!a[1]){b.disabled=1;b.textContent+=' ✘'}else setTimeout(()=>{b.style.borderColor=''},500);
+  $('sb').style.width=Math.min(sus,100)+'%';if(sus>=100)k++,end(0)}}
+
+function fx(w){const d=document.createElement('div');d.id='fx';d.className=w?'fw':'fl';
+ d.innerHTML=Array.from({length:36},(_,j)=>'<s style="left:'+Math.random()*100+'%;animation-delay:'+Math.random()*1.2+'s;font-size:'+(14+Math.random()*18)+'px">'+(w?['🪙','★','💰','🎉'][j%4]:['🚨','💥'][j%2])+'</s>').join('')+'<h1>'+(w?'CLEAR!':'BUSTED!')+'</h1>';
+ document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+function end(w){clearInterval(iv);
+ const n=L.p.length,sec=Math.round((Date.now()-t0)/1000),sr=w?(wr?wr<2?2:1:3):0,pt=w?Math.max(100,1000-wr*150-sec*2+(100-Math.min(sus,100))*5):lg.length*60,fi=w&&i>=cl,rw=w?Math.round(([0,60,100,150][sr]+(fi?50:0))*DM[dm][2]):0;
+ if(w){cl=Math.max(cl,i+1);st[i]=Math.max(st[i]||0,sr);cn+=rw;if(lv<3)lv++}else lv--;
+ sv();ach(w,sec,sr);const dead=!w&&lv<=0,
+ R=[['完成步骤',lg.length+' / '+n],['失误次数',wr],['最终警觉值',Math.min(sus,100)],['用时',sec+' 秒'],['得分','<span id="pt">0</span>']];
+ dlg.innerHTML='<div class="in"><div class="rp '+(w?'ok':'no')+'"><div class="ban">'+(w?'MISSION CLEAR':'BUSTED')+'</div><div class="stars">'+[0,1,2].map(j=>'<b style="animation-delay:'+(j*.35+.5)+'s">'+(j<sr?'★':'☆')+'</b>').join('')+'</div><h2>'+(w?'演练通过':'被识破了！')+'</h2><table>'+R.map((r,j)=>'<tr style="animation-delay:'+(.3+j*.25)+'s"><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table><div class="rv"><b>🎓 本关收获</b>'+harvest()+'</div></div>'+
+ (w?'<div class="bx ok">🪙 +'+rw+(fi?'（含首通奖励 50）':'')+'　❤ '+'❤'.repeat(lv)+'</div>':'<div class="bx no">💔 失去 1 条命，剩余：'+(lv>0?'❤'.repeat(lv):'无')+(dead?'<br>警方已经盯上你了……':'')+'</div>')+
+ '<div class="bx"><b>防骗要点：</b>'+L.t+'<br>💡 识别关键：'+L.kk+'<br>🔎 记住三步：多问一句、多想一层、多查官方渠道</div>'+(dead?'':(w?(i==LV.length-1?B('fin','最后的抉择 ▶'):B('nx','下一关 ▶')):B('retry','再来一次'))+B('out','返回街区'))+'</div>';
+ dlg.style.display='block';dlg.scrollTop=0;fx(w);shk();snd(w?'win':'lose');if(w)setTimeout(()=>snd('coin'),1200);
+ let c=0;const ti=setInterval(()=>{c+=pt/25;const e=$('pt');if(!e||c>=pt){if(e)e.textContent=pt;clearInterval(ti)}else e.textContent=Math.round(c)},35);
+ if(dead)setTimeout(over,2600)}
+
+function scene(c,title,lines,bt,fn){clearInterval(iv);dlg.style.display='block';dlg.scrollTop=0;
+ dlg.innerHTML='<div class="in sc '+c+'"><canvas id=po width=64 height=24></canvas><h2>'+title+'</h2><div id=ln></div><div id=bt style=opacity:0>'+bt+'</div></div>';
+ fn($('po').getContext('2d'));
+ lines.forEach((t,j)=>setTimeout(()=>{const l=$('ln');if(l){l.insertAdjacentHTML('beforeend','<p>'+t+'</p>');snd('tk')}},700+j*1200));
+ setTimeout(()=>{const b=$('bt');if(b)b.style.opacity=1},700+lines.length*1200)}
+function over(){gain('jail');snd('lose');siren(4);scene('pol','你被捕了 · GAME OVER',['警笛声由远及近……','“不许动！我们接到群众举报，你涉嫌电信网络诈骗！”','几次作案，对方都靠“多问一句、多查一步”识破了你。','你被警察带走，一切清零。'],B('rs','重新做人（重新开始）'),cops)}
+function fin(){scene('','最后的抉择',['你的账户里已有 '+cn+' 金币，七套话术烂熟于心。','但警方的网，正在悄悄收紧……'],B('en','继续作案','go')+B('en','向警方自首','sur'),x=>sp(x,24,0,1,'#2b2b3a','#1a1a24',1))}
+function ending(v){const t=ts(),e=v=='go'?(t>=15?['pol','结局·最后一单',['你接到了最后一单：一位大爷。','听完你的话术，他只回了一句：“我先问问儿子，再去派出所核实一下。”','三小时后，警察破门而入。','你栽在了自己最熟悉的事上：被骗的人只要多问一句，骗局就结束了。'],1]:['pol','结局·落网',['你自以为已经出师，却在转账记录上留下了破绽。','警方顺着资金流向，天亮前就找到了你。','“差一点就成了”，是每个骗子被抓前的口头禅。'],1]):(t>=21?['','隐藏结局·反诈顾问',['你把七套话术和每一个破绽，一条条交给了警方。','你的“骗子视角”，成了反诈宣传里最有说服力的教材。','反诈中心聘你为顾问：“知道骗子怎么骗，才最会防骗。”','真正的赢家，是不被骗的那个人。'],0]:['','结局·回头是岸',['你主动走进了派出所。','因为主动投案、没有造成实际损失，你得到了从宽处理。','走出大门，你删掉了所有话术。','记住：天上不会掉馅饼，掉下来的都是陷阱。'],0]);
+ if(v=='sur'){gain('good');if(t>=21)gain('pro')}snd(e[3]?'lose':'win');if(e[3])siren(4);
+ scene(e[0],e[1],e[2],B('rs','再玩一次（重置）')+B('out','返回街区'),e[3]?cops:x=>sp(x,24,0,1,t>=21?'#2a8a6a':'#cfd8dc','#444'))}
+function rs(){cl=0;st=[];cn=0;lv=3;inv={};sv();X=192;Y=244;dlg.style.display='none'}
+function shop(){dlg.innerHTML='<div class="in"><h2>🛒 情报站</h2><div class="bx">你有 🪙 '+cn+'。通关赚到的钱可以买道具，进关前选择携带。</div>'+IT.map(x=>B('buy',x[1]+' · '+x[2]+'🪙（已有 '+(inv[x[0]]||0)+'）<br>'+x[3],x[0])).join('')+B('out','离开')+'</div>';dlg.style.display='block'}
+Object.assign(A,{begin,eq:v=>{eq[v]=!eq[v];intro()},buy:v=>{const x=IT.find(y=>y[0]==v);if(cn>=x[2]){cn-=x[2];inv[v]=(inv[v]||0)+1;snd('coin');sv();shop()}else snd('no')},fin,en:v=>ending(v),rs});
+
+addEventListener('keydown',e=>{ks[e.key.toLowerCase()]=1;au()});addEventListener('keyup',e=>{delete ks[e.key.toLowerCase()]});
+pad.addEventListener('pointerdown',e=>{au();const b=e.target.closest('button');if(b)hold=b.dataset.d.split(',').map(Number)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>pad.addEventListener(n,()=>{hold=null}));
+cv.addEventListener('pointerdown',e=>{au();const r=cv.getBoundingClientRect();tp=[cam+(e.clientX-r.left)/r.width*384,(e.clientY-r.top)/r.height*288]});
+if(lv<=0)setTimeout(over,300);
+/* ---- v4：七类骗局、手法标签、成就、反诈手册、动态街区 ---- */
+LV.push(
+{n:'虚假中奖',s:'小雨',c:'#e9588c',h:'#a33',i:'小雨爱刷短视频，常在群里抢福利。套路：中奖诱惑 → 填写信息 → 诱导付费 → 盗取信息。',
+t:'“中奖、领福利”要你先交手续费、填身份证和银行卡、点陌生链接，都是套路。不点陌生链接，不透露个人信息，核实只走官方渠道。',
+p:[D('我真的中奖了？我没参加过活动啊。','称“随机抽取的幸运用户”，限时领取','哇，幸运用户！那我看看怎么领。','称是对方亲戚送的','亲戚？我哪来的亲戚送这个？','催对方立刻转账','中奖还要我先转钱？骗子！'),
+D('要怎么领奖呢？','让对方“填写个人信息登记”','好，我填一下……','发来源不明的链接让对方点','陌生链接？我不点。','称“不用登记，直接发钱”','直接发钱？天上不会掉馅饼。'),
+{k:'c',q:'翻小雨的聊天记录，找出她的软肋（点 2 条）',m:'爱占小便宜、不设防的人是中奖骗局的目标；爱核实、有警惕心的人很难被骗。',a:[['总爱在群里抢福利',1],['喜欢“白捡”的好事',1],['陌生链接一律不点',0],['买东西前总查官方渠道',0]]},
+D('填好了，怎么还不发奖品？','称需交“税费、运费”才能发奖','就交个手续费？好吧，我转……','称奖品已被抢光','没了？那你为什么骗我填信息？','索要验证码“核对身份”','验证码绝对不能给！'),
+D('验证码？我听说不能告诉别人……','称“只是核对身份，不会扣钱”','那……好吧，给你。','再次催促“马上给”','越催越有鬼，我不给了！','直接要银行卡密码','密码？你一定是骗子！')]},
+{n:'隐私勒索',s:'小宇',c:'#6aa0ff',h:'#222',i:'小宇是成年大学生，爱在网上交友。套路：诱导私密视频 → 录屏留证 → 威胁曝光 → 敲诈钱财（裸聊敲诈）。本关只做概括演示，不含任何细节。',
+t:'任何要求“私密视频”的陌生人，一律拒绝；被威胁时：不转账、不回应，立刻保存聊天记录和转账凭证并报警。越害怕、越转钱，对方越会得寸进尺。',
+p:[D('刚认识就聊私密话题？不太合适吧。','先用暧昧话题拉近关系','嗯……有点不好意思，不过聊聊也行。','直接提出“私密视频”要求','这种要求？绝对不行，拉黑！','发来路不明的“交友”链接','陌生链接我不点，再见。'),
+D('这软件怎么还要我下载？','称“这个更私密、更安全”','那……好吧，我装一下看看。','强迫对方立刻下载','被逼着下载？不对劲，我不装了。','称“不装就断联”','断联就断联，我无所谓。'),
+{k:'t',q:'对方一时放松了警惕——在绿色区间“出手”，把话题推向下一步',w:30,v:.9},
+D('我……感觉不太对，想结束聊天。','以“你已经答应了”施压','我是不是真的答应过……好慌。','直接威胁公开隐私','你在威胁我？我要保存证据并报警！','索要钱财才肯“删除”','要钱？我不会给，我马上报警。'),
+D('我要报警了，你别想拿到一分钱。','反复恐吓，让对方不敢声张','（颤抖）我……先转点钱，别发出去……','继续威胁，但对方已保存证据','证据我都留着，警察会处理的。','突然删号消失','账号消失了？截图我已交给警方。')]}
+);
+LV[4].i=LV[4].i.replace('最终关，','');
+['先给甜头，后设陷阱','网络再亲密，见面才真实','公检法不会电话办案','核实身份，多方确认','高收益必有高风险','天上不会掉馅饼','拒绝裸聊，保护隐私'].forEach((s,j)=>LV[j].kk=s);
+SO.length=0;LV.forEach((v,b)=>SO.push([32+64*b,32,64,64,b]));SO.push([0,32,32,64],[608,32,32,64],[528,232,64,40,'s']);
+const TH=[['也许能赚点零花钱？','这事越想越不对劲……','我要告诉老公！'],['她好温柔，好像遇到对的人了','怎么一提钱就变了？','我得跟朋友商量商量'],['警察怎么会找我？好怕……','先去派出所问问吧','我要打110！'],['领导找我，得马上办好','怎么跳过流程？','我要当面核实'],['再看看，不急','稳赚？天下没这好事','我报警了'],['居然中奖了？好开心','为什么要我先付钱？','我只信官方渠道'],['交个朋友也挺好','这个人怎么怪怪的','我要保存证据并报警']];
+const AD=[['first','初出茅庐','首次通关一个关卡'],['flaw','滴水不漏','任意关卡三星通关'],['fast','快刀斩乱麻','60秒内通关一关'],['lone','孤注一掷','只剩1条命时通关'],['mini','小游戏达人','小游戏零失误通关一关'],['rich','小有积蓄','金币达到300'],['shop','情报站常客','在情报站买过道具'],['read','好学生','翻开反诈手册'],['all','全勤优等生','通关全部7关'],['jail','自作自受','被警察带走一次'],['good','回头是岸','选择自首结局'],['pro','反诈顾问','解锁隐藏结局（全三星自首）']];
+let ac=[];try{ac=JSON.parse(localStorage.getItem('fa')||'[]')}catch(e){}
+function toast(t){const d=document.createElement('div');d.className='tt';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+function gain(id){if(ac.includes(id))return;ac.push(id);try{localStorage.setItem('fa',JSON.stringify(ac))}catch(e){}toast('🏆 成就解锁：'+AD.find(x=>x[0]==id)[1]);snd('coin')}
+function ach(w,sec,sr){if(!w)return;gain('first');if(sr==3)gain('flaw');if(sec<=60)gain('fast');if(lv==2)gain('lone');if(L.p.some(s=>!Array.isArray(s))&&L.p.every(s=>Array.isArray(s)||!s.e))gain('mini');if(cn>=300)gain('rich');if(cl>=LV.length)gain('all')}
+function achv(){dlg.innerHTML='<div class="in"><h2>🏆 成就 '+ac.length+'/'+AD.length+'</h2>'+AD.map(a=>'<div class="bx'+(ac.includes(a[0])?' ok':'')+'">'+(ac.includes(a[0])?'🏆 ':'🔒 ')+'<b>'+a[1]+'</b><br>'+a[2]+'</div>').join('')+B('out','返回')+'</div>';dlg.style.display='block'}
+function book(){gain('read');dlg.innerHTML='<div class="in"><h2>📖 反诈手册</h2><div class="bx"><b>防骗万能三步法</b><br>① 多问一句：是否合理？<br>② 多想一层：有无风险？<br>③ 多查一下：走官方渠道！</div><div class="bx"><b>核心提醒</b><br>✔ 不轻信：陌生来电、好友申请、陌生链接<br>✔ 不透露：身份证、银行卡、验证码等信息<br>✔ 不转账：任何情况下，不向陌生人转账<br>✔ 多核实：通过官方渠道或当面确认<br>✔ 遇问题：及时报警，保留证据</div><div class="bx"><b>七类骗局的识别关键</b><br>'+LV.map((v,j)=>(j+1)+'. '+v.n+'：'+v.kk).join('<br>')+'</div><div class="bx"><b>求助渠道</b><br>遇到诈骗请拨打 110；国家反诈中心App可以帮你预警；接到 96110 来电请接听。</div><div class="bx">关于本作品：美术与代码均为原创；不含真实可操作的诈骗话术、收款账号和跳转链接；不指向任何具体个人或机构；不收集个人信息，进度只保存在本机浏览器。</div>'+B('out','返回')+'</div>';dlg.style.display='block'}
+[['📖',()=>book()],['🏆',()=>achv()]].forEach(([t,f])=>{const b=document.createElement('button');b.className='mb';b.textContent=t;b.onclick=()=>{au();f()};mu.after(b)});
+const ob=A.buy;A.buy=v=>{const c0=cn;ob(v);if(cn<c0)gain('shop')};
+Object.assign(SN,{ring:[[880,.1,0],[660,.1,.12],[880,.1,.5],[660,.1,.62]],step:[[140,.04,0,.03,'triangle']],heart:[[60,.1,0,.1,'sine'],[55,.12,.16,.08,'sine']]});
+setInterval(()=>{if(mvg&&dlg.style.display!='block')snd('step')},260);
+setInterval(()=>{if($('sb')&&dlg.style.display=='block'&&sus>=60&&sus<100&&!$('fx'))snd('heart')},700);
+function face(){const c=$('av').getContext('2d'),m=sus<45?0:sus<75?1:2,r=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ sp(c,0,0,1,L.c,L.h);r(6,9,4,1,'#f6c9a0');r(7,10,2,1,'#f6c9a0');
+ if(m==0){r(6,9,1,1,'#c66');r(9,9,1,1,'#c66');r(7,10,2,1,'#c66')}
+ else if(m==1){r(6,9,4,1,'#a55');r(4,6,3,1,'#222');r(9,6,3,1,'#222')}
+ else{r(7,9,2,1,'#a33');r(6,10,1,1,'#a33');r(9,10,1,1,'#a33');r(4,5,2,1,'#222');r(6,6,1,1,'#222');r(10,5,2,1,'#222');r(9,6,1,1,'#222');r(13,4,1,2,'#6cf')}
+ $('av').className=m>1?'ag':'';
+ dlg.querySelector('.hd>div').insertAdjacentHTML('beforeend','<div class="th">💭 '+TH[i][m]+'</div>');
+ snd('tk');if(!lg.length&&k==0)snd('ring')}
+
+const W=640;let cam=0;
+const car=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y+6,30,10);g.fillRect(x+6,y,16,8);g.fillStyle='#bfe6ff';g.fillRect(x+8,y+2,12,5);g.fillStyle='#222';g.fillRect(x+4,y+14,7,5);g.fillRect(x+19,y+14,7,5)};
+function draw(){
+ cam=Math.max(0,Math.min(W-384,X-192));
+ g.save();g.translate(-cam,0);
+ ['#5aa9ee','#7bbcf3','#9fd0f7','#c4e3fa'].forEach((c,j)=>{g.fillStyle=c;g.fillRect(0,j*8,W,8)});
+ g.fillStyle='#9ec3d4';for(let x=0;x<W;x+=64){g.fillRect(x,22+(x/64%2)*5,64,10);g.fillRect(x+16,15+(x/64%2)*5,32,7)}
+ ci(70,14,9,'#ffe27a');ci(70,14,6,'#fff3b0');
+ g.fillStyle='#fff';[[30,10,44],[170,14,56],[300,6,40],[430,12,50],[560,8,44]].forEach(([x,y,w])=>{x=(x+fr*.15)%(W+60)-30;g.fillRect(x,y,w,8);g.fillRect(x+8,y-5,w-18,6);g.fillRect(x+4,y+8,w-8,3)});
+ for(let y=32;y<288;y+=32)for(let x=0;x<W;x+=32){g.fillStyle=(x+y)%64?'#5fa84c':'#58a047';g.fillRect(x,y,32,32)}
+ g.fillStyle='#e2d3a6';g.fillRect(0,96,W,32);g.fillStyle='#cdbb8a';for(let x=0;x<W;x+=32)g.fillRect(x,96,1,32);g.fillRect(0,127,W,1);
+ g.fillStyle='#4a4a56';g.fillRect(0,158,W,68);g.fillStyle='#5d5d6b';g.fillRect(0,160,W,64);
+ g.fillStyle='#f0e68c';for(let x=0;x<W;x+=48)g.fillRect(x+8,190,28,4);
+ g.fillStyle='#eee';[164,420].forEach(x=>{for(let j=0;j<7;j++)g.fillRect(x+j*8,164,4,56)});
+ car((fr*1.6)%(W+80)-40,166,'#e63946');car(W+40-(fr*1.2)%(W+80),198,'#3a86ff');
+ [[36,244],[120,262],[210,252],[260,274],[60,140],[360,250],[440,268],[590,262],[300,140],[520,142]].forEach(([x,y])=>{g.fillStyle='#ffd43b';g.fillRect(x,y,4,4);g.fillStyle='#f06595';g.fillRect(x+8,y+4,4,4);g.fillStyle='#fff';g.fillRect(x+4,y+8,3,3)});
+ [0,608].forEach(x=>{g.fillStyle='#6b4423';g.fillRect(x+12,76,8,20);ci(x+16,56,15,'#2f7a35');ci(x+12,52,9,'#3f9b45');ci(x+21,61,6,'#2a6b30')});
+ [2,4].forEach((b,j)=>{const x=((fr*(.5+j*.3)+j*260)%(W+40))-20;sp(g,x,134+(fr>>4&1),1,LV[b].c,LV[b].h)});
+ g.textAlign='center';
+ LV.forEach((v,b)=>{const x=32+64*b;
+  g.fillStyle=v.c;g.fillRect(x,32,64,32);
+  g.fillStyle='rgba(0,0,0,.14)';for(let r=0;r<32;r+=8){g.fillRect(x,32+r+6,64,2);for(let c=(r/8%2)*8;c<64;c+=16)g.fillRect(x+c,32+r,2,6)}
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,32,64,3);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,62,64,2);
+  g.fillStyle='#2a2030';g.fillRect(x+6,38,52,18);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(v.n,x+32,52);
+  if(b==cl){g.fillStyle='rgba(255,230,80,'+(.55+.4*Math.sin(fr/10))+')';g.fillRect(x+4,36,56,2);g.fillRect(x+4,56,56,2)}
+  g.fillStyle='#f4e6bf';g.fillRect(x,64,64,32);g.fillStyle='rgba(0,0,0,.07)';for(let r=64;r<96;r+=8)g.fillRect(x,r,64,1);
+  g.fillStyle='#2a2030';g.fillRect(x+4,68,26,20);g.fillStyle='#7fc8ee';g.fillRect(x+6,70,22,16);g.fillStyle='#b8e6fa';g.fillRect(x+6,70,22,4);
+  g.fillStyle=v.h;g.fillRect(x+13,73,8,4);g.fillStyle='#f6c9a0';g.fillRect(x+13,77,8,8);g.fillStyle='#222';
+  if(fr%160>6){g.fillRect(x+15,79,2,2);g.fillRect(x+19,79,2,2)}else{g.fillRect(x+15,80,2,1);g.fillRect(x+19,80,2,1)}
+  g.fillStyle='#4a2f1b';g.fillRect(x+38,66,20,30);g.fillStyle='#6b4423';g.fillRect(x+40,68,16,26);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+47,68,2,26);g.fillStyle='#fc3';g.fillRect(x+52,81,3,3);
+  g.font='14px sans-serif';g.fillText(b<cl?'✅':b>cl?'🔒':'❗',x+47,90);
+  if(st[b]){g.fillStyle='#e8a400';g.font='bold 12px sans-serif';g.fillText('★'.repeat(st[b]),x+32,112)}});
+ [96,288,480,600].forEach(x=>{g.fillStyle='#333';g.fillRect(x,100,4,24);ci(x+2,98,7+(fr>>5&1),'rgba(255,226,122,.35)');ci(x+2,98,4,'#ffe27a')});
+ g.fillStyle='#8b5a2b';g.fillRect(532,246,56,26);g.fillStyle='#f2d58a';g.fillRect(536,250,48,10);
+ for(let j=0;j<7;j++){g.fillStyle=j%2?'#fff':'#d63c3c';g.fillRect(528+j*9,230,9,14)}
+ g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('🛒情报站',560,268);
+ g.fillStyle='rgba(0,0,0,.3)';g.fillRect(X-10,Y-4,20,4);g.fillRect(X-7,Y-6,14,2);
+ sp(g,X-16,Y-46-(mvg&&(fr>>3&1)?2:0),2,'#2b2b3a','#1a1a24',1);
+ g.restore();
+ const h='❤'.repeat(Math.max(lv,0))+'　🪙'+cn+'　★'+ts()+'　已通关 '+cl+'/'+LV.length;if(hud.textContent!=h)hud.textContent=h;
+}
+
+/* ---- v5：话术还原、剧情、自由探索、昼夜与精致画面 ---- */
+const FY=[
+['恭喜你被随机抽中幸运用户，奖品限时领取','这是你亲戚送你的礼物','快转点钱，奖品马上发给你','登记一下你的姓名和手机号，我们好发奖','点开这个链接就能领奖','不用登记，我直接给你转钱','奖品要缴纳税费和运费，交完马上发货','很遗憾，奖品被别人抢光了','把你收到的验证码告诉我，核对一下身份','只是核对身份，绝对不会扣你的钱','快点！再不给奖品就作废了！','把银行卡密码也告诉我'],
+['别紧张，随便聊聊，大家都是成年人','来，视频一下，让我看看你','点这个链接，加入我们的交友群','这个软件更私密更安全，别人看不到','你现在就给我下载，快点！','不下就别聊了','你刚才都答应了，现在想反悔？','再不照做，我就把聊天记录发给你的朋友','给我转点钱，我就把东西删掉','你敢报警我就全部公开，想想后果','你报警也没用，我还会再找你','（删号消失，不再回复）']];
+FY.forEach((a,b)=>[0,1,3,4].forEach((s,j)=>{const p=LV[5+b].p[s];p[1][0]=a[j*3];p[2][0]=a[j*3+1];p[3][0]=a[j*3+2]}));
+SO.push([16,232,64,40,'p'],[100,236,32,30,'n'],[260,236,56,38]);
+
+const PS=['“稳赚不赔”的投资，一律是骗局。','公检法不会通过电话办案，更没有“安全账户”。','陌生链接不点，验证码不外传。','转账前先通过官方渠道核实对方身份。','遇到可疑情况，先挂断，再拨打110求助。','正规贷款，放款前不会先收“保证金”。'];
+let rd=[];try{rd=JSON.parse(localStorage.getItem('fr')||'[]')}catch(e){}
+function board(){const j=(Math.random()*PS.length)|0,f=!rd.includes(j);if(f){rd.push(j);cn+=20;sv();try{localStorage.setItem('fr',JSON.stringify(rd))}catch(e){}snd('coin')}
+ dlg.innerHTML='<div class="in"><h2>📋 反诈公告栏</h2><div class="bx">'+PS[j]+'</div>'+(f?'<div class="bx ok">首次读到这条公告，奖励 🪙 +20</div>':'')+B('out','离开')+'</div>';dlg.style.display='block'}
+function police(){dlg.innerHTML='<div class="in"><h2>🚓 派出所</h2><div class="bx">值班民警：“年轻人，是想了解反诈知识，还是……想自首？”</div>'+B('en','我要自首','sur')+B('out','只是路过')+'</div>';dlg.style.display='block'}
+function hs(c){tp=null;if(c[4]==null)return;lh='';
+ if(c[4]=='s'){X=490;Y=250;shop();snd('coin');return}
+ if(c[4]=='p'){Y=224;police();snd('ok');return}
+ if(c[4]=='n'){Y=224;board();snd('ok');return}
+ Y=112;if(c[4]>cl){lock=70;ht.textContent='🔒 请先通关前一关';snd('no')}else{snd('ok');go(c[4])}}
+A.rt=()=>{clearInterval(iv);out()};
+
+const SPF=x=>sp(x,24,0,1,'#2b2b3a','#1a1a24',1);
+const SB={1:['第一章 · 老K的短信',['老K：“不错，继续。对方越犹豫，你越要给他编理由。”','可你渐渐发现：每一个没被骗的人，都曾停下来“多问一句”。','街角的电子屏闪过一行字：“多问一句、多想一层、多查官方渠道。”']],
+3:['第二章 · 警方的网',['隔壁团伙被端了。一位林姓反诈民警在直播里说：','“骗子最怕两件事：对方挂电话，和对方来问我。”','老K脸色铁青：“加快手脚，最后几单做完就收手！”']],
+5:['第三章 · 被抛弃的执行者',['老K把大头的钱转走了，你分到的只是零头。','团伙里最先被抛弃的，永远是站在最前面的“执行者”。','警笛声，似乎离你越来越近了……']]};
+A.nx=()=>{const s=SB[i];s?scene('',s[0],s[1],B('go2','继续 ▶'),SPF):go(i+1)};A.go2=()=>go(i+1);
+
+const _sp=sp;
+sp=function(c,x,y,s,col,hr,bad){_sp(c,x,y,s,col,hr,bad);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x+4*s,y+2*s,4*s,s);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x+10*s,y+13*s,3*s,6*s);if(!bad){c.fillStyle='rgba(255,110,110,.35)';c.fillRect(x+3*s,y+8*s,2*s,s);c.fillRect(x+11*s,y+8*s,2*s,s)}};
+
+const hx=s=>[1,3,5].map(j=>parseInt(s.substr(j,2),16)),mx=(a,b,t)=>{const p=hx(a),q=hx(b);return 'rgb('+p.map((v,j)=>v+(q[j]-v)*t|0)+')'};
+const SKD=['#5aa9ee','#7bbcf3','#9fd0f7','#c4e3fa'],SKN=['#0b1238','#16225a','#27357f','#3b4a9a'];
+function draw(){
+ cam=Math.max(0,Math.min(W-384,X-192));
+ const p=(fr/3600)%1,n=p<.5?0:p<.6?(p-.5)*10:p<.9?1:(1-p)*10;
+ g.save();g.translate(-cam,0);
+ SKD.forEach((c,j)=>{g.fillStyle=mx(c,SKN[j],n);g.fillRect(0,j*8,W,8)});
+ if(n>.3){g.fillStyle='#fff';for(let j=0;j<40;j++)g.fillRect((j*97)%W,(j*13)%26,(j+(fr/20|0))%4?1:2,1)}
+ const u=(p%.5)*2,ax=30+u*(W-60),ay=30-Math.sin(u*3.1416)*20;
+ if(p<.5){ci(ax,ay,9,'#ffe27a');ci(ax,ay,6,'#fff3b0')}else{ci(ax,ay,8,'#e8ecff');ci(ax+3,ay-2,7,SKN[1])}
+ g.fillStyle=mx('#9ec3d4','#2a3a70',n);for(let x=0;x<W;x+=64){g.fillRect(x,22+(x/64%2)*5,64,10);g.fillRect(x+16,15+(x/64%2)*5,32,7)}
+ g.fillStyle=mx('#ffffff','#6a76b0',n);[[30,10,44],[170,14,56],[300,6,40],[430,12,50],[560,8,44]].forEach(([x,y,w])=>{x=(x+fr*.15)%(W+60)-30;g.fillRect(x,y,w,8);g.fillRect(x+8,y-5,w-18,6);g.fillRect(x+4,y+8,w-8,3)});
+ if(n<.5)for(let j=0;j<3;j++){const x=(fr*.5+j*230)%(W+40)-20,y=44+j*9+Math.sin((fr+j*30)/14)*4;g.fillStyle='#222';g.fillRect(x,y,3,1);g.fillRect(x+3,y+((fr>>3&1)?-1:1),3,1)}
+ for(let y=32;y<288;y+=32)for(let x=0;x<W;x+=32){g.fillStyle=(x+y)%64?'#5fa84c':'#58a047';g.fillRect(x,y,32,32);if((x*7+y*3)%5==0){g.fillStyle='#4b8f3c';g.fillRect(x+8,y+10,2,4);g.fillRect(x+11,y+12,2,3);g.fillRect(x+22,y+20,2,4)}}
+ g.fillStyle='#e2d3a6';g.fillRect(0,96,W,32);for(let x=0;x<W;x+=32){g.fillStyle=(x/32)%2?'#d6c492':'#cdbb8a';g.fillRect(x,96,1,32);g.fillRect(x+10,112,6,2)}g.fillStyle='#cdbb8a';g.fillRect(0,127,W,1);
+ g.fillStyle='#4a4a56';g.fillRect(0,158,W,68);g.fillStyle='#5d5d6b';g.fillRect(0,160,W,64);
+ g.fillStyle='#f0e68c';for(let x=0;x<W;x+=48)g.fillRect(x+8,190,28,4);
+ g.fillStyle='#eee';[164,420].forEach(x=>{for(let j=0;j<7;j++)g.fillRect(x+j*8,164,4,56)});
+ const c1=(fr*1.6)%(W+80)-40;car(c1,166,'#e63946');car(W+40-(fr*1.2)%(W+80),198,'#3a86ff');
+ g.fillStyle='rgba(255,240,150,'+n*.7+')';g.fillRect(c1+30,172,12,4);
+ [[36,244],[120,262],[210,252],[260,278],[60,140],[360,250],[440,268],[590,262],[300,140],[520,142]].forEach(([x,y])=>{g.fillStyle='#ffd43b';g.fillRect(x,y,4,4);g.fillStyle='#f06595';g.fillRect(x+8,y+4,4,4);g.fillStyle='#fff';g.fillRect(x+4,y+8,3,3)});
+ [[120,150],[330,152],[480,150]].forEach(([x,y])=>{ci(x,y,7,'#3b8f43');ci(x+5,y+2,5,'#4aa352')});
+ const sw=Math.sin(fr/40)*1.5|0;
+ [0,608].forEach(x=>{g.fillStyle='#6b4423';g.fillRect(x+12,76,8,20);ci(x+16+sw,56,15,'#2f7a35');ci(x+12+sw,52,9,'#3f9b45');ci(x+21+sw,61,6,'#2a6b30');g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x+4,94,24,3)});
+ g.textAlign='center';
+ LV.forEach((v,b)=>{const x=32+64*b;
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+3,96,64,4);
+  g.fillStyle='#7a5a4a';g.fillRect(x+50,24,8,10);for(let j=0;j<3;j++){g.fillStyle='rgba(230,230,240,'+(.55-j*.15)+')';ci(x+54+Math.sin((fr+b*20)/12+j)*3,20-((fr/2+j*8+b*9)%24),3+j,g.fillStyle)}
+  g.fillStyle=v.c;g.fillRect(x,32,64,32);
+  g.fillStyle='rgba(0,0,0,.14)';for(let r=0;r<32;r+=8){g.fillRect(x,32+r+6,64,2);for(let c=(r/8%2)*8;c<64;c+=16)g.fillRect(x+c,32+r,2,6)}
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,32,64,3);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,62,64,2);
+  g.fillStyle='#2a2030';g.fillRect(x+6,38,52,18);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(v.n,x+32,52);
+  if(b==cl){g.fillStyle='rgba(255,230,80,'+(.55+.4*Math.sin(fr/10))+')';g.fillRect(x+4,36,56,2);g.fillRect(x+4,56,56,2)}
+  g.fillStyle='#f4e6bf';g.fillRect(x,64,64,32);g.fillStyle='rgba(0,0,0,.07)';for(let r=64;r<96;r+=8)g.fillRect(x,r,64,1);
+  for(let j=0;j<8;j++){g.fillStyle=j%2?'#fff':v.c;g.fillRect(x+j*8,64,8,5)}
+  g.fillStyle='#2a2030';g.fillRect(x+4,68,26,20);g.fillStyle=mx('#7fc8ee','#ffd77a',n);g.fillRect(x+6,70,22,16);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+6,70,22,4);
+  g.fillStyle=v.h;g.fillRect(x+13,73,8,4);g.fillStyle='#f6c9a0';g.fillRect(x+13,77,8,8);g.fillStyle='#222';
+  if(fr%160>6){g.fillRect(x+15,79,2,2);g.fillRect(x+19,79,2,2)}else{g.fillRect(x+15,80,2,1);g.fillRect(x+19,80,2,1)}
+  g.fillStyle='#4a2f1b';g.fillRect(x+38,66,20,30);g.fillStyle='#6b4423';g.fillRect(x+40,68,16,26);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x+47,68,2,26);g.fillStyle='#fc3';g.fillRect(x+52,81,3,3);
+  g.fillStyle='#8b5a2b';g.fillRect(x+30,88,6,8);ci(x+33,86,4,'#4aa352');
+  g.font='14px sans-serif';g.fillText(b<cl?'✅':b>cl?'🔒':'❗',x+47,90);
+  if(st[b]){g.fillStyle='#e8a400';g.font='bold 12px sans-serif';g.fillText('★'.repeat(st[b]),x+32,112)}});
+ g.fillStyle='#2b5cb8';g.fillRect(16,232,64,14);g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('派出所',48,243);
+ g.fillStyle='#e9eef5';g.fillRect(16,246,64,26);g.fillStyle='#7fc8ee';g.fillRect(22,252,14,10);g.fillStyle='#2b5cb8';g.fillRect(46,252,16,20);
+ g.fillStyle=(fr>>4&1)?'#f33':'#36f';g.fillRect(44,226,10,5);
+ g.fillStyle='#6b4423';g.fillRect(104,262,4,12);g.fillRect(124,262,4,12);g.fillStyle='#c79a5b';g.fillRect(100,236,32,26);
+ g.fillStyle='#fff';g.fillRect(104,240,10,8);g.fillRect(118,240,10,8);g.fillRect(104,251,24,6);g.fillStyle='#d63c3c';g.fillRect(108,238,2,2);g.fillRect(122,238,2,2);
+ g.fillStyle='#a9a9b8';g.fillRect(260,250,56,24);g.fillStyle='#cfcfda';g.fillRect(260,248,56,3);g.fillStyle='#5fb7e8';g.fillRect(264,254,48,16);
+ g.fillStyle='rgba(255,255,255,.5)';for(let j=0;j<3;j++)g.fillRect(268+((fr/3+j*14)%36),257+j*4,8,1);
+ g.fillStyle='#cfcfda';g.fillRect(284,240,8,12);
+ for(let j=0;j<6;j++){const t=(fr/2+j*7)%20;g.fillStyle='rgba(180,230,255,.9)';g.fillRect(288+(j-2.5)*t/3,238+(t-8)*(t-8)/5,2,2)}
+ g.fillStyle='#8b5a2b';g.fillRect(532,246,56,26);g.fillStyle='#f2d58a';g.fillRect(536,250,48,10);
+ for(let j=0;j<7;j++){g.fillStyle=j%2?'#fff':'#d63c3c';g.fillRect(528+j*9,230,9,14)}
+ g.fillStyle='#fff';g.font='bold 11px sans-serif';g.fillText('🛒情报站',560,268);
+ if(n>0){g.fillStyle='rgba(8,12,60,'+n*.5+')';g.fillRect(cam,0,384,288)}
+ [96,288,480,600].forEach(x=>{g.fillStyle='#333';g.fillRect(x,100,4,24);ci(x+2,98,7+n*12+(fr>>5&1),'rgba(255,226,122,'+(.3+n*.3)+')');ci(x+2,98,4,'#ffe27a')});
+ g.fillStyle='rgba(0,0,0,.3)';g.fillRect(X-10,Y-4,20,4);g.fillRect(X-7,Y-6,14,2);
+ sp(g,X-16,Y-46-(mvg&&(fr>>3&1)?2:0),2,'#2b2b3a','#1a1a24',1);
+ g.restore();
+ const h='❤'.repeat(Math.max(lv,0))+'　🪙'+cn+'　★'+ts()+'　已通关 '+cl+'/'+LV.length;if(hud.textContent!=h)hud.textContent=h;
+}
+
+/* ---- v6：七关精简、心理活动、防守视角、易辨识界面 ---- */
+delete SB[1];delete SB[3];delete SB[5];
+// 每步：[被害人的心理活动, 防守者怎么做]
+const PD=[
+[['陌生人给我一个小任务，5块钱也不亏，试试？','陌生来电说“动动手指就赚钱”，先挂断。'],['真到账了，看来靠谱，再做一点也无妨。','小额返利是“鱼饵”。凡是要先垫付的任务，立刻停手。'],['对方给了证件，还有一群人，应该是正规的吧？','截图和群聊都能伪造，资质要自己去官方网站查。'],['怕被老公骂，要不先瞒着，赚到钱再说。','“别告诉家人”是骗局最常用的一句话，多和家人商量。'],['已经赚了一点，投入越多越舍不得放手。','越投越多就是陷阱：垫付越多，越提不出来。']],
+[['她说信号不好，可能是真的吧……我不想吓跑她。','总找借口不视频、不见面，要警惕。'],['好久没人这样关心我了，我真的有点心动。','嘘寒问暖是“养号”阶段，感情再好也要见到真人。'],['她这么温柔，应该不会骗我，朋友是不是想多了？','亲近的人提醒你时，请认真听，而不是反驳。'],['她解释得挺合理，也许是我太多疑了。','照片可以盗用，用以图搜图或视频来核实本人。'],['她这么难，我不帮她，是不是太无情了？','网友一提借钱，立刻拒绝，绝不转账。']],
+[['警察？洗钱？我一辈子老老实实，怎么会……','公检法不会用电话办案，先挂断，再拨110核实。'],['他说是机密，我不敢声张，怕给家里惹麻烦。','“保密”“不许核实”本身就是红灯。'],['听说会连累儿子，我更慌了，只想赶紧解决。','越被要求保密，越要告诉家人，一起商量。'],['他说App有问题……难道是我手机出毛病了？','有人让你卸载反诈App，一定是骗子。'],['只要把钱转过去就能证明清白，我照做吧。','没有“安全账户”，让你转账“自证清白”的都是骗子。']],
+[['是新领导吗？不能得罪，先加上再说。','对方说“换新号”，先用原来的联系方式核实。'],['领导亲自找我，是信任我，得办好。','领导的紧急指令也要走流程，别绕开财务。'],['他说开会不方便，我再追问显得不懂事。','不方便接电话，就换别的方式当面核实。'],['领导说补审批，先垫上也没关系吧？','先转账后补手续是大忌，制度不能让位。'],['领导交代的事，办砸了怕被批评。','转账前打电话或当面向领导本人确认。']],
+[['群里这么多人都在赚，是不是我错过了什么？','“导师带单”“群里晒收益”多半是托。'],['提现真到账了，我的钱是不是也能翻倍？','小额提现是诱饵，越晒越要警惕。'],['有证书，有协议，看起来挺正规……','牌照编号要到官方网站查，截图不可信。'],['到账了，再多投点肯定更赚。','稳赚不赔不存在，收益越高风险越大。'],['“最后一个名额”，错过了会后悔。','“限时、名额有限”是催促的套路，先冷静一天。']],
+[['白捡的好运，错过了多可惜！','没参加过的活动不会中奖，直接忽略。'],['填个信息而已，应该没事吧？','不要在陌生页面填姓名、手机号和证件信息。'],['都已经填了，不交这点税费就亏了。','领奖先交钱的，一律是骗子。'],['他说只是核对身份，应该不要紧……','验证码绝对不能告诉任何人，包括“客服”。']],
+[['他很会聊，我有点不好意思，也有点好奇。','陌生人把话题往私密方向带，立刻拉黑。'],['说是更安全，那我就装上看看。','不下载来路不明的软件，也不点陌生链接。'],['他说我答应过了，是不是我真的错了？','你有权随时拒绝和退出，不必自责。'],['我害怕，但转钱只会没完没了。','被威胁时：不转账、不回应，保存证据并报警。']]];
+PD.forEach((a,b)=>(b==4?[0,1,2,4,6]:b>4?[0,1,3,4]:[0,1,2,4,5]).forEach((s,j)=>{const p=LV[b].p[s];p.ps=a[j][0];p.df=a[j][1]}));
+function harvest(){const o=[];for(let j=0;j<lg.length;j++){const q=L.p[j],t=Array.isArray(q)?q.df:q.m;if(t&&!o.includes(t))o.push(t)}return o.map((t,j)=>'<div>'+(j+1)+'. '+t+'</div>').join('')}
+function res(ok,add,you,re){if(!ok)add=pen(add);sus+=add;lg.push(ok);snd(ok?'ok':'no');const q=L.p[k-1]||{};if(!ok){wr++;shk()}
+ view((you?'<div class="bx you">你：“'+you+'”</div>':'')+'<div class="bx say '+(ok?'ok':'no')+'"><b>'+(ok?'✔ 对方动摇了':'✘ 对方起疑了')+'（'+(add>0?'+':'')+add+(!ok&&!add?'，案情档案抵消':'')+'）</b><br>'+L.s+'：“'+re+'”'+(q.ps?'<div class="ps">💭 '+L.s+'的心理：'+q.ps+'</div>':'')+'</div>'+(q.df?'<div class="bx df">🛡 如果是你，这样防：'+q.df+'</div>':'')+B('next','继续 ▶'))}
+const f1=face;face=function(){f1();$('av').style.background='linear-gradient(180deg,#fff8e6,'+L.c+'66)';const w=dlg.querySelector('.in');
+ if(dlg.querySelector('[data-a=pick]'))w.insertAdjacentHTML('beforeend','<div class="tools">'+B('obs','🔍 观察对方心理（警觉 +3）')+B('rt','↩ 撤退（不扣命）')+'</div>');
+ else if(dlg.querySelector('[data-a=tap],[data-a=hit]'))w.insertAdjacentHTML('beforeend','<div class="tools">'+B('rt','↩ 撤退（不扣命）')+'</div>')};
+A.obs=()=>{const q=L.p[k],b=dlg.querySelector('[data-a=obs]');if(!b||b.disabled)return;b.disabled=1;sus+=3;$('sb').style.width=Math.min(sus,100)+'%';snd('tk');
+ dlg.querySelector('.bx').insertAdjacentHTML('beforeend','<div class="ps">💭 '+L.s+'的心理：'+(q.ps||'……')+'</div>')};
+const b0=book;book=function(){b0();const c=LV.filter((v,j)=>j<cl).map(v=>'<div class="bx ok"><b>📇 '+v.n+'</b><br>'+v.t+'</div>').join('');
+ dlg.querySelector('h2').insertAdjacentHTML('afterend',c?'<h3>已收集的知识卡 '+Math.min(cl,LV.length)+'/'+LV.length+'</h3>'+c:'<div class="bx">通关关卡后，这里会收集对应的反诈知识卡。</div>')};
+const sc0=scene;scene=function(c,t,l,b,f){if(/结局|被捕/.test(t))l=l.concat(['请把“多问一句、多想一层、多查官方渠道”，告诉身边的家人。']);sc0(c,t,l,b,f)};
+const d5=draw;draw=function(){d5();const r=g.createRadialGradient(192,144,110,192,144,250);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,30,.32)');g.fillStyle=r;g.fillRect(0,0,384,288)};
+const bar=document.createElement('div');bar.id='bar';hud.after(bar);
+[mu,...[...document.querySelectorAll('.mb')].sort((a,b)=>a.textContent<b.textContent?1:-1)].forEach(b=>bar.append(b));
+
+/* ---- v7：场景横幅、难度档位、金币拾取、雨天、红旗复盘小测 ---- */
+const THEMES=[['#f6dfba','#c49a6c',[['🛋️',14,98,42],['🪴',74,98,30],['🧸',112,100,24],['🖼️',140,40,28]]],
+['#2c3a6b','#4a3b2a',[['🛏️',12,98,46],['💻',74,96,28],['💡',110,98,22],['🌙',150,40,26]]],
+['#ece4cc','#a67c52',[['☎️',16,98,32],['🕰️',60,40,28],['🌺',100,98,26],['📺',140,98,34]]],
+['#d4dde1','#7f98a3',[['🖥️',14,98,36],['🗄️',64,98,34],['☕',108,98,22],['📎',140,40,20]]],
+['#dcc9a6','#8d6e63',[['📚',14,98,34],['🍵',60,98,24],['📈',96,44,28],['🪑',140,100,28]]],
+['#fbd5e3','#e5b3c6',[['🎁',16,98,32],['📱',62,96,26],['🧋',100,98,24],['🛍️',140,98,28]]],
+['#2a2f4a','#3a3a4a',[['💻',14,98,34],['🎧',60,98,26],['🥤',100,98,22],['🌙',146,40,26]]]];
+const f2=face;face=function(){f2();const w=dlg.querySelector('.in');if(!w)return;
+ w.insertAdjacentHTML('afterbegin','<canvas id="scn" width="384" height="112"></canvas>');
+ const c=$('scn').getContext('2d'),T=THEMES[i],m=sus<45?0:sus<75?1:2;
+ c.fillStyle=T[0];c.fillRect(0,0,384,112);c.fillStyle='rgba(0,0,0,.06)';for(let x=0;x<384;x+=24)c.fillRect(x,0,2,84);
+ c.fillStyle=T[1];c.fillRect(0,84,384,28);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(0,84,384,3);
+ c.fillStyle='#2a2030';c.fillRect(214,12,64,48);c.fillStyle=i==1||i==6?'#14204a':'#9fd0f7';c.fillRect(218,16,56,40);c.fillStyle='#2a2030';c.fillRect(244,16,3,40);c.fillRect(218,34,56,3);
+ T[2].forEach(([e,x,y,s])=>{c.font=s+'px sans-serif';c.fillText(e,x,y)});
+ c.fillStyle='rgba(0,0,0,.2)';c.fillRect(296,100,64,6);
+ c.imageSmoothingEnabled=false;c.drawImage($('av'),0,0,16,24,298,10,64,96);
+ c.font='24px sans-serif';c.fillText(['🙂','🤨','😰'][m],312,14)};
+
+
+// 难度档位：休闲 / 标准 / 挑战
+const DM=[['休闲',.6,.8],['标准',1,1],['挑战',1.4,1.5]];let dm=1;try{const q=localStorage.getItem('fd');dm=q==null?1:+q}catch(e){}
+const r6=res;res=function(ok,add,you,re){r6(ok,ok?add:Math.round(add*DM[dm][1]),you,re)};
+const db=document.createElement('button');db.className='mb';const sd=()=>{db.textContent='🎚'+DM[dm][0]};sd();
+db.onclick=()=>{au();dm=(dm+1)%3;sd();try{localStorage.setItem('fd',dm)}catch(e){}toast('难度：'+DM[dm][0]+(dm==0?'（扣分×0.6，奖励×0.8）':dm==2?'（扣分×1.4，奖励×1.5）':''))};bar.append(db);
+
+// 街区：随机金币 + 偶尔下雨
+let cs=[];const spawn=()=>{cs=Array.from({length:7},()=>[40+Math.random()*(W-80),116+Math.random()*160])};spawn();
+const d6=draw;draw=function(){d6();
+ g.save();g.translate(-cam,0);
+ cs=cs.filter(([x,y])=>{if(Math.abs(X-x)<14&&Math.abs(Y-8-y)<16){cn+=3;sv();snd('coin');return false}
+  const w=Math.abs(Math.sin(fr/12+x))*6+2,yy=y+Math.sin(fr/15+x)*2;g.fillStyle='#ffd43b';g.fillRect(x-w/2,yy-5,w,10);g.fillStyle='#fff3b0';g.fillRect(x-w/2+1,yy-4,1,7);return true});
+ g.restore();if(!cs.length&&fr%900==0)spawn()};
+
+/* ---- v8：精简开场简报（规则收进折叠，首次自动展开） ---- */
+const FIRST=(()=>{try{return !localStorage.getItem('fr1')}catch(e){return false}})();
+const bg0=begin;begin=function(){try{localStorage.setItem('fr1','1')}catch(e){}bg0()};A.begin=begin;
+function intro(){sus=15+4*i;const T=L.i.split('套路：'),it=IT.filter(x=>inv[x[0]]);
+ view('<div class="bx brief"><b>'+T[0]+'</b>'+(T[1]?'<div class="seq">套路：'+T[1]+'</div>':'')+'</div>'
+ +'<div class="chips"><span>💡 '+L.kk+'</span><span>⏱ 每句 '+TL(i)+' 秒</span><span>🎯 共 '+L.p.length+' 步</span><span>🎚 '+DM[dm][0]+'</span></div>'
+ +(it.length?'<div class="lbl">携带道具（点击切换）</div><div class="items">'+it.map(x=>B('eq',(eq[x[0]]?'☑ ':'☐ ')+x[1]+' ×'+inv[x[0]],x[0])).join('')+'</div>':'')
+ +B('begin','开始演练 ▶')+B('out','撤退')
+ +'<details class="rules"'+(FIRST&&i==0?' open':'')+'><summary>📖 规则说明</summary><p>🎯 演练目标：站在骗子的视角，看清对方的心理弱点；更要记住，被害人在哪一步“多问一句”就能破局。</p><p>每步选一句话术：说对警觉 +4，说错 +26，沉默超时 +20，小游戏失误 +15（随难度档位浮动）；警觉值满 100 即被识破。失败会失去 1 条命，现有 '+lv+' 条。</p></details>')}
+
+loop();
+</script>
+</body>
+</html>
